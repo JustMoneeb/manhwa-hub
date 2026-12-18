@@ -8,7 +8,7 @@
 
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import {
-  ACTIVE, siteOf, parseChapter, titleFromUrl, norm, muIdFrom, readUrl, fmtCh,
+  ACTIVE, FOLLOW, siteOf, parseChapter, titleFromUrl, norm, muIdFrom, readUrl, fmtCh,
   tasteModel, predict, excludeSet, isExcluded, visibleGenres,
 } from '../lib/core.js';
 
@@ -20,6 +20,11 @@ const DAY = 864e5;
 const DETAIL_TTL = 7 * DAY;
 const REC_TTL = 30 * DAY;
 const REC_FETCH_LIMIT = 12;
+const RUN_BUDGET = 7 * 60000; // höchstens 7 Minuten Prüfen pro Lauf
+// Wie oft (Minuten) je Status geprüft wird
+const DUE_MIN = { reading: 0, paused: 50, plan: 50, done: 360, dropped: 720 };
+const MAX_NEW_CARDS = 40;  // neue Serien-Beiträge pro Lauf (Telegram erlaubt ~20/Min. pro Kanal)
+const MAX_EDITS = 80;
 
 // Token aus dem Secret heraussuchen, auch wenn Text wie „HTTP API:“ mitkopiert wurde.
 const TG_RAW = process.env.TELEGRAM_BOT_TOKEN || '';
@@ -233,9 +238,19 @@ async function run() {
 
   const ex = excludeSet(lib.settings);
   const keep = new Set();
-  for (const s of lib.series) {
+  // Viele Serien: „Lese ich“ wird jedes Mal geprüft, der Rest seltener; dazu ein Zeitlimit pro Lauf.
+  const started = Date.now();
+  const age = s => { const c = feed.series[s.uid]?.checked; return c ? (Date.now() - Date.parse(c)) / 60000 : Infinity; };
+  const order = [...lib.series].sort((a, b) => (b.status === 'reading') - (a.status === 'reading') || age(b) - age(a));
+  let checked = 0, skipped = 0;
+  for (const s of order) {
     keep.add(s.uid);
     const prev = feed.series[s.uid] || {};
+    const changed = (prev.links || []).map(l => l.url).join('|') !== (s.links || []).map(l => l.url).join('|')
+      || (s.muId && muIdFrom(s.muId) !== prev.muId);
+    const due = !prev.checked || changed || age(s) >= (DUE_MIN[s.status || 'reading'] ?? 50);
+    if (!due || (Date.now() - started > RUN_BUDGET && prev.checked)) { skipped++; continue; }
+    checked++;
     const cur = { ...prev, error: null, checked: new Date().toISOString() };
     const errors = [];
 
@@ -272,7 +287,8 @@ async function run() {
     if (!cur.title) cur.title = cur.links.find(l => l.title)?.title || titleFromUrl(s.links?.[0]?.url);
 
     // 3) Neuestes Kapitel bestimmen: direkte Seiten + bevorzugte Gruppen (aus deinen Links und Einstellungen)
-    const wanted = [...new Set((s.links || []).map(l => siteOf(l.url)).filter(x => x.group))].map(x => x.group).concat(extraGroups);
+    const wanted = [...new Set((s.links || []).map(l => siteOf(l.url)).filter(x => x.group))].map(x => x.group).concat(extraGroups)
+      .concat(s.group ? [new RegExp(s.group.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')] : []);
     const cands = cur.links.filter(l => l.latest != null).map(l => ({ n: l.latest, date: l.date, src: l.name }));
     const groups = Object.entries(cur.groups || {});
     const pref = groups.filter(([g]) => wanted.some(re => re.test(g)));
@@ -284,12 +300,14 @@ async function run() {
 
     // 4) Telegram-Beitrag, wenn wirklich neu (nicht beim allerersten Check)
     const seen = Math.max(prev.latest ?? Infinity, s.read || 0);
-    if (prev.latest != null && cur.latest > seen && ACTIVE.has(s.status || 'reading')) {
+    if (prev.latest != null && cur.latest > seen && FOLLOW.has(s.status || 'reading')) {
       outbox.posts.push({ uid: s.uid, from: seen, to: cur.latest });
     }
     feed.series[s.uid] = cur;
     console.log(`${(cur.title || '?').slice(0, 40).padEnd(40)} ${fmtCh(cur.latest).padStart(6)}  ${cur.latestSrc || ''}${cur.error ? '  ! ' + cur.error : ''}`);
+    if (Date.now() - started > RUN_BUDGET && !prev.checked) break; // neue Serien: Rest beim nächsten Lauf
   }
+  for (const s of lib.series) keep.add(s.uid);
   for (const k of Object.keys(feed.series)) if (!keep.has(k)) delete feed.series[k];
 
   await buildRecs(lib, feed);
@@ -300,7 +318,7 @@ async function run() {
   await writeJson(FEED, feed);
   try { await syncTelegram(lib, feed, outbox); } catch (e) { console.warn('Telegram:', e.message); }
   await writeJson(FEED, feed);
-  console.log(`\n${lib.series.length} Serien geprüft, ${outbox.posts.length} neue Beiträge, ${feed.recs.length} Empfehlungen.`);
+  console.log(`\n${checked} von ${lib.series.length} Serien geprüft (${skipped} noch nicht fällig), ${outbox.posts.length} Benachrichtigungen, ${feed.recs.length} Empfehlungen.`);
 }
 
 async function buildRecs(lib, feed) {
@@ -397,40 +415,49 @@ function indexChunks(lib, feed, model) {
   };
   const prog = s => `${fmtCh(s.read || 0)}/${fmtCh(info(s).latest)}`;
   const score = s => s.rating || predict(model, info(s).genres, info(s).muRating);
-  const active = lib.series.filter(s => ACTIVE.has(s.status || 'reading'));
+  const follow = lib.series.filter(s => FOLLOW.has(s.status || 'reading'));
+  const plan = lib.series.filter(s => s.status === 'plan');
   const rest = lib.series.filter(s => !ACTIVE.has(s.status || 'reading'));
-  const unread = active.filter(s => info(s).latest > (s.read || 0))
+  const unread = follow.filter(s => info(s).latest > (s.read || 0))
     .sort((a, b) => String(info(b).latestDate).localeCompare(String(info(a).latestDate)));
 
-  const out = ['<b>INDEX</b>', `${lib.series.length} Serien · ${unread.length} mit neuen Kapiteln`, ''];
-  out.push(unread.length ? `<b>NEUE KAPITEL</b>` : '<b>ALLES GELESEN</b>');
+  const out = ['<b>INDEX</b>', `${follow.length} am Lesen · ${plan.length} geplant · ${unread.length} mit neuen Kapiteln`, ''];
+  out.push(unread.length ? '<b>NEUE KAPITEL</b>' : '<b>ALLES GELESEN</b>');
   for (const s of unread) out.push(`▸ ${link(s, seriesTitle(s, info(s)))} · ${prog(s)}`);
 
   // Jede Serie einmal, unter ihrem Lieblingsgenre; Genres und Serien nach deinem Geschmack sortiert.
   const rank = Object.fromEntries(model.genres.map((g, i) => [g.genre, i]));
-  const by = {};
-  for (const s of active) {
-    const g = (info(s).genres || []).slice().sort((a, b) => (rank[a] ?? 999) - (rank[b] ?? 999))[0] || 'Ohne Genre';
-    (by[g] ||= []).push(s);
-  }
-  for (const g of Object.keys(by).sort((a, b) => (rank[a] ?? 999) - (rank[b] ?? 999))) {
-    out.push('', `<b>${esc(g.toUpperCase())}</b> ${tag(g)}`);
-    for (const s of by[g].sort((a, b) => score(b) - score(a))) {
-      out.push(`${s.rating ? '★' + s.rating : '≈' + score(s)}  ${link(s, seriesTitle(s, info(s)))} · ${prog(s)}`);
+  const byGenre = (list, title, line) => {
+    if (!list.length) return;
+    out.push('', `<b>━━ ${title} ━━</b>`);
+    const by = {};
+    for (const s of list) {
+      const g = (info(s).genres || []).slice().sort((a, b) => (rank[a] ?? 999) - (rank[b] ?? 999))[0] || 'Ohne Genre';
+      (by[g] ||= []).push(s);
     }
-  }
+    for (const g of Object.keys(by).sort((a, b) => (rank[a] ?? 999) - (rank[b] ?? 999))) {
+      out.push('', `<b>${esc(g.toUpperCase())}</b> ${tag(g)}`);
+      for (const s of by[g].sort((a, b) => score(b) - score(a))) out.push(line(s));
+    }
+  };
+  byGenre(follow, 'LESE ICH', s => `${s.rating ? '★' + s.rating : '≈' + score(s)}  ${link(s, seriesTitle(s, info(s)))} · ${prog(s)}`);
+  byGenre(plan, 'GEPLANT', s => `${s.rating ? '★' + s.rating : '≈' + score(s)}  ${link(s, seriesTitle(s, info(s)))} · ${fmtCh(info(s).latest)} Kap.`);
   if (rest.length) {
-    out.push('', '<b>ARCHIV</b>');
+    out.push('', '<b>━━ ARCHIV ━━</b>');
     for (const s of rest.sort((a, b) => score(b) - score(a))) out.push(`${STATUS_DE[s.status]}: ${link(s, seriesTitle(s, info(s)))}${s.rating ? ' ★' + s.rating : ''}`);
   }
   if (okUrl(APP_URL)) out.push('', `<a href="${esc(APP_URL)}">Alles in der App öffnen</a>`);
 
-  const chunks = [''];
+  // Teile: höchstens ~3800 Zeichen und 80 Links pro Nachricht
+  const chunks = [{ text: '', links: 0 }];
   for (const l of out) {
-    if ((chunks.at(-1) + l).length > 3800) chunks.push('');
-    chunks[chunks.length - 1] += l + '\n';
+    const n = (l.match(/<a /g) || []).length;
+    const c = chunks.at(-1);
+    if ((c.text + l).length > 3800 || c.links + n > 80) chunks.push({ text: '', links: 0 });
+    chunks.at(-1).text += l + '\n';
+    chunks.at(-1).links += n;
   }
-  return chunks.map(c => c.trim());
+  return chunks.map(c => c.text.trim()).filter(Boolean);
 }
 
 async function syncIndex(lib, feed, model) {
@@ -477,9 +504,12 @@ async function syncTelegram(lib, feed, outbox) {
 
   // 2) Serien-Beiträge anlegen oder still aktualisieren
   let sent = 0, edited = 0;
-  for (const s of lib.series) {
+  const rank = { reading: 0, paused: 1, plan: 2, done: 3, dropped: 4 };
+  for (const s of [...lib.series].sort((a, b) => (rank[a.status] ?? 0) - (rank[b.status] ?? 0))) {
     const info = feed.series[s.uid];
     if (!info) continue;
+    if (!t.cards[s.uid] && sent >= MAX_NEW_CARDS) continue;
+    if (t.cards[s.uid] && edited >= MAX_EDITS) continue;
     const { caption, keyboard } = card(s, info, model);
     const h = hash(caption + JSON.stringify(keyboard) + (info.cover || ''));
     const c = t.cards[s.uid];
@@ -553,5 +583,52 @@ async function test() {
   console.log('Testnachricht verschickt.');
 }
 
+// ---------- Katalog einer Gruppe importieren (z. B. alles von Asura) ----------
+// node scripts/update.mjs --import Asura [Tage]
+// Nimmt jede Serie, bei der die Gruppe in den letzten [Tage] Tagen ein Kapitel veröffentlicht hat,
+// ohne ausgeschlossene Genres (Standard: Boys Love, Yuri) und ohne Novels, als „Geplant“ auf.
+async function importGroup(name, days = 180) {
+  const lib = await readJson(LIB, { version: 1, settings: {}, series: [] });
+  const feed = await readJson(FEED, {});
+  feed.series ||= {};
+  const ex = excludeSet(lib.settings);
+  const g = (await mu('/groups/search', { search: name, perpage: 10 })).results
+    ?.map(r => r.record).find(r => norm(r.name) === norm(name)) ;
+  if (!g) throw new Error(`Gruppe „${name}“ nicht bei MangaUpdates gefunden`);
+  const list = (await mu(`/groups/${g.group_id}/series`)).series_titles || [];
+  const have = new Set(lib.series.map(s => muIdFrom(s.muId) || feed.series[s.uid]?.muId).filter(Boolean));
+  const re = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  const since = new Date(Date.now() - days * DAY).toISOString().slice(0, 10);
+  console.log(`${g.name}: ${list.length} Serien bei MangaUpdates, ${have.size} schon in der Bibliothek.`);
+  let added = 0, old = 0, blocked = 0, novels = 0;
+  let seen = 0;
+  const limit = Number(process.env.IMPORT_LIMIT) || Infinity;
+  for (const it of list) {
+    if (have.has(it.series_id)) continue;
+    if (++seen > limit) break;
+    try {
+      const groups = await muReleases(it.series_id);
+      const own = Object.entries(groups).filter(([k]) => re.test(k)).map(([, v]) => v).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+      if (!own || String(own.date) < since) { old++; continue; }
+      const d = pickDetails(await mu(`/series/${it.series_id}`));
+      if (/novel/i.test(d.type || '')) { novels++; continue; }
+      if (isExcluded(d.allGenres, ex)) { blocked++; continue; }
+      const s = { uid: uid(), title: '', links: [], muId: String(it.series_id), group: g.name, status: 'plan', rating: 0, read: 0, notes: '', added: today(), upd: Date.now() };
+      lib.series.push(s);
+      const best = Object.entries(groups).filter(([k]) => re.test(k)).map(([k, v]) => ({ ...v, k })).sort((a, b) => b.ch - a.ch)[0];
+      feed.series[s.uid] = {
+        ...d, genres: visibleGenres(d.allGenres, ex), detailsAt: Date.now(), muId: it.series_id, links: [], groups,
+        latest: best.ch, latestSrc: best.k, latestDate: best.date, checked: new Date().toISOString(),
+      };
+      added++;
+      if (added % 20 === 0) { console.log(`${added} hinzugefügt …`); await writeJson(LIB, lib); await writeJson(FEED, feed); }
+    } catch (e) { console.warn(it.title, e.message); }
+  }
+  await writeJson(LIB, lib);
+  await writeJson(FEED, feed);
+  console.log(`Fertig: ${added} neu als „Geplant“, ${old} ohne ${g.name}-Kapitel seit ${since}, ${blocked} wegen Genre ausgelassen, ${novels} Novels.`);
+}
+
 const arg = process.argv[2];
-(arg === '--test' ? test() : run()).catch(e => { console.error(e); process.exit(1); });
+(arg === '--test' ? test() : arg === '--import' ? importGroup(process.argv[3] || 'Asura', Number(process.argv[4]) || 180) : run())
+  .catch(e => { console.error(e); process.exit(1); });

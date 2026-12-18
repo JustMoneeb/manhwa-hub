@@ -1,4 +1,4 @@
-import { STATUS, ACTIVE, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteModel, predict, norm, DEFAULT_EXCLUDE, excludeSet, isExcluded, visibleGenres } from './lib/core.js';
+import { STATUS, ACTIVE, FOLLOW, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteModel, predict, norm, DEFAULT_EXCLUDE, excludeSet, isExcluded, visibleGenres } from './lib/core.js';
 
 {
   const $ = s => document.querySelector(s);
@@ -146,7 +146,7 @@ import { STATUS, ACTIVE, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteMo
     ls.set('ui', ui);
     shown = view();
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
-    const n = lib.series.filter(s => ACTIVE.has(s.status) && unreadOf(s) > 0).length;
+    const n = lib.series.filter(s => FOLLOW.has(s.status) && unreadOf(s) > 0).length;
     $('#newCount').textContent = n || '';
     $('#banner').innerHTML = connected() ? '' : `<div class="banner"><span>Noch nicht mit GitHub verbunden: Änderungen bleiben auf diesem Gerät, und es laufen keine Kapitel-Checks.</span><button type="button" data-act="settings">Verbinden</button></div>`;
     const m = model();
@@ -159,7 +159,7 @@ import { STATUS, ACTIVE, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteMo
     const sites = [...new Set((s.links || []).map(l => siteOf(l.url).name))].join(', ');
     const next = readUrl(s, i, un > 0 ? read + 1 : (i.latest ?? read + 1));
     const sc = scoreOf(s, m);
-    return `<article class="card${un > 0 && ACTIVE.has(s.status) ? ' unread' : ''}" data-uid="${esc(s.uid)}">
+    return `<article class="card${un > 0 && FOLLOW.has(s.status) ? ' unread' : ''}" data-uid="${esc(s.uid)}">
       ${cover(i.cover, t)}
       <div>
         <span class="score${s.rating ? ' mine' : ''}" title="${s.rating ? 'Deine Wertung' : 'Vorhersage nach deinem Geschmack'}">${s.rating ? '★ ' + s.rating : '≈ ' + sc}</span>
@@ -180,7 +180,7 @@ import { STATUS, ACTIVE, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteMo
 
   function vUpdates(m) {
     if (!lib.series.length) return emptyState();
-    const act = lib.series.filter(s => ACTIVE.has(s.status));
+    const act = lib.series.filter(s => FOLLOW.has(s.status));
     const un = act.filter(s => unreadOf(s) > 0).sort((a, b) => String(info(b).latestDate || '').localeCompare(String(info(a).latestDate || '')) || unreadOf(a) - unreadOf(b));
     const total = un.reduce((a, s) => a + unreadOf(s), 0);
     const upToDate = act.filter(s => unreadOf(s) === 0);
@@ -231,7 +231,7 @@ import { STATUS, ACTIVE, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteMo
   function tile(s, m) {
     const i = info(s), t = titleOf(s), un = unreadOf(s);
     return `<button type="button" class="tile" data-uid="${esc(s.uid)}" data-act="edit">
-      <div style="position:relative">${cover(i.cover, t)}${un > 0 && ACTIVE.has(s.status) ? `<span class="badge">+${fmtCh(un)}</span>` : ''}</div>
+      <div style="position:relative">${cover(i.cover, t)}${un > 0 && FOLLOW.has(s.status) ? `<span class="badge">+${fmtCh(un)}</span>` : ''}</div>
       <div class="t">${esc(t)}</div><div class="s">${s.rating ? '★ ' + s.rating : '≈ ' + scoreOf(s, m)} · Kap. ${fmtCh(s.read || 0)}/${fmtCh(i.latest)}</div></button>`;
   }
 
