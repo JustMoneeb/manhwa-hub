@@ -1,4 +1,4 @@
-import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteModel, predict, norm, DEFAULT_EXCLUDE, excludeSet, isExcluded, visibleGenres } from './lib/core.js';
+import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFromUrl, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteModel, predict, norm, DEFAULT_EXCLUDE, excludeSet, isExcluded, visibleGenres } from './lib/core.js';
 
 {
   const $ = s => document.querySelector(s);
@@ -143,6 +143,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
   // ---------- Ansichten ----------
   function render() {
     if (!lib) return;
+    configureSites(lib.settings);
     ls.set('ui', ui);
     shown = view();
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
@@ -176,7 +177,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
         ${i.error && i.latest == null ? `<div class="err-line">${esc(i.error)}</div>` : ''}
       </div>
       <div class="acts">
-        ${sl ? `<a class="btn primary grow" href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} lesen</a>`
+        ${sl ? `<a class="btn primary grow" href="${esc(next || sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} lesen</a>`
           : next ? `<a class="btn primary grow" href="${esc(next)}" target="_blank" rel="noopener">${label}</a>` : '<span class="grow"></span>'}
         ${s.status === 'plan' ? `<button type="button" data-act="start" title="Auf „Lese ich“ stellen, dann gibt es Benachrichtigungen">Lese ich</button>` : ''}
         ${un > 0 && follow ? `<button type="button" data-act="inc" title="Ein Kapitel gelesen">+1</button><button type="button" class="ico" data-act="all" title="Alles gelesen" aria-label="Alles gelesen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.5l4.5 4.5L15 8.5M10.5 16.5l.5.5L22 6"/></svg></button>` : ''}
@@ -330,7 +331,10 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
     const i = editing ? info(editing) : {};
     const sl = editing && !ls_.length ? searchLink(editing, i) : null;
     if (sl) {
-      $('#fDetected').innerHTML = `Noch kein direkter Link. <a href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} suchen</a>, die Serie öffnen, die Adresse kopieren und oben einfügen. Dann springt „Weiterlesen“ direkt ins richtige Kapitel.`;
+      const auto = asuraLink(editing, i);
+      $('#fDetected').innerHTML = auto
+        ? `Öffnet automatisch <a href="${esc(auto)}" target="_blank" rel="noopener">${esc(auto.replace(/^https:\/\//, ''))}</a>. Falls das nicht die richtige Seite ist: <a href="${esc(sl.url)}" target="_blank" rel="noopener">suchen</a> und die richtige Adresse oben einfügen.`
+        : `„<a href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} lesen</a>“ springt zum ersten Suchtreffer. Optional die Adresse oben einfügen, dann geht es direkt ins richtige Kapitel.`;
       return;
     }
     $('#fDetected').textContent = ls_.length
@@ -363,6 +367,9 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
       muId: $('#fMu').value.trim() || null, upd: Date.now(),
     });
     if (!editing) lib.series.push(s);
+    // Asura-Link mit neuem Code? Gilt dann für alle Serien
+    const ac = links.map(asuraFromUrl).find(Boolean);
+    if (ac && (ac.code !== lib.settings?.asura?.code || ac.origin !== lib.settings?.asura?.origin)) lib.settings = { ...(lib.settings || {}), asura: ac };
     $('#edit').close();
     commit(editing ? (prevLinks !== links.join('\n') ? 'Gespeichert · Kapitel werden neu geprüft' : 'Gespeichert') : 'Hinzugefügt · Kapitel kommen in ca. 1–2 Min.');
   });
