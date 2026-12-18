@@ -8,7 +8,7 @@
 
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import {
-  ACTIVE, FOLLOW, searchLink, seriesUrl, matchTitle, configureSites, asuraFromUrl, asuraLink, asuraCode, fixAsura, siteOf, parseChapter, titleFromUrl, norm, muIdFrom, readUrl, fmtCh,
+  ACTIVE, FOLLOW, searchLink, seriesUrl, matchTitle, configureSites, asuraFromUrl, asuraLink, asuraCode, fixAsura, asuraSlugFromUrl, siteOf, parseChapter, titleFromUrl, norm, muIdFrom, readUrl, fmtCh,
   tasteModel, predict, excludeSet, isExcluded, visibleGenres,
 } from '../lib/core.js';
 
@@ -223,9 +223,18 @@ async function handleBot(lib, feed, replies) {
       const t = titleFromUrl(url);
       const site = siteOf(url);
       const cands = lib.series.map(s => ({ s, names: [s.title, feed.series[s.uid]?.title, ...(feed.series[s.uid]?.altTitles || [])].filter(Boolean) }));
-      const existing = lib.series.find(s => (s.links || []).some(l => seriesUrl(l.url) === url)) || (t ? matchTitle(cands, t)?.s : null);
-      if (existing && !(existing.links || []).length && asuraLink(existing, feed.series[existing.uid]) === url) {
-        replies.push({ chat, text: `✓ <b>${esc(seriesTitle(existing, feed.series[existing.uid]))}</b> öffnet schon automatisch diesen Link.` });
+      let existing = lib.series.find(s => (s.links || []).some(l => seriesUrl(l.url) === url) || (s.asura && s.asura === asuraSlugFromUrl(url))) || (t ? matchTitle(cands, t)?.s : null);
+      // Titel zu verschieden (z. B. Asura „Pick Me Up, Infinite Gacha“ = MangaUpdates „Pick Me Up!“)? Über MangaUpdates zuordnen
+      if (!existing && t) {
+        const mid = await muSearch(t).catch(() => null);
+        if (mid) existing = lib.series.find(s => String(s.muId || feed.series[s.uid]?.muId || '') === String(mid)) || null;
+      }
+      const aslug = asuraSlugFromUrl(url);
+      if (existing && aslug) {
+        // Asura: nur den geprüften Namen merken, der Code wird immer aktuell ergänzt
+        const name = seriesTitle(existing, feed.series[existing.uid]);
+        if (existing.asura !== aslug) { existing.asura = aslug; existing.links = (existing.links || []).filter(l => siteOf(l.url).id !== 'asura'); existing.upd = Date.now(); changed = true; }
+        replies.push({ chat, text: `✓ Asura-Link gespeichert bei <b>${esc(name)}</b>.\nAb jetzt öffnet „Jetzt lesen“ direkt das richtige Kapitel.` });
       } else if (existing) {
         const name = seriesTitle(existing, feed.series[existing.uid]);
         existing.links ||= [];
@@ -235,7 +244,7 @@ async function handleBot(lib, feed, replies) {
           if (k >= 0) existing.links[k] = { url }; else existing.links.push({ url });
           existing.upd = Date.now(); changed = true;
         }
-        replies.push({ chat, text: `✓ Link gespeichert bei <b>${esc(name)}</b> (${esc(site.name)}).\nAb jetzt öffnet „Weiterlesen“ direkt das richtige Kapitel.${existing.status === 'plan' ? '\n\nLiest du sie gerade? Stell sie in der App auf „Lese ich“, dann bekommst du neue Kapitel mit Ton.' : ''}` });
+        replies.push({ chat, text: `✓ Link gespeichert bei <b>${esc(name)}</b> (${esc(site.name)}).\nAb jetzt öffnet „Jetzt lesen“ direkt das richtige Kapitel.${existing.status === 'plan' ? '\n\nLiest du sie gerade? Stell sie in der App auf „Lese ich“, dann bekommst du neue Kapitel mit Ton.' : ''}` });
       } else {
         const s = { uid: uid(), title: '', links: [{ url }], muId: null, status: 'reading', rating: 0, read: 0, notes: '', added: today(), upd: Date.now() };
         lib.series.push(s); changed = true;
@@ -418,23 +427,16 @@ function card(s, info, model) {
   lines.push('', [...genres.slice(0, 6).map(tag), tag(title)].join(' '));
   const next = read + 1;
   const go = unread > 0 ? readUrl(s, info, next) : readUrl(s, info, info.latest ?? next);
-  const direct = (s.links || []).length > 0;
+  const direct = (s.links || []).length > 0 || !!asuraLink(s);
   const sl = direct ? null : searchLink(s, info);
-  const auto = !direct && !!asuraLink(s, info);   // automatisch gebauter Asura-Link
-  // Lese-Link sichtbar in den Beitrag, direkt unter den Titel (wie ein geteilter Link)
-  const linkLine = !okUrl(go) ? '' : sl && !auto
-    ? `📖 <a href="${esc(go)}">Auf ${esc(sl.name)} lesen</a>`
-    : `📖 ${esc(go)}`;
-  if (linkLine) lines.splice(meta ? 2 : 1, 0, linkLine);
   let caption = lines.join('\n');
   if (caption.length > 1000) caption = lines.filter(l => !l.startsWith('#')).join('\n');
   if (caption.length > 1000) caption = caption.slice(0, 990).replace(/<[^>]*$/, '') + '…';
 
   const kb = [];
-  if (okUrl(go)) kb.push([{ text: sl ? `Auf ${sl.name} lesen` : unread > 0 ? `Weiterlesen ab Kapitel ${fmtCh(next)}` : 'Neuestes Kapitel öffnen', url: go }]);
+  if (okUrl(go)) kb.push([{ text: sl ? `🔎 Auf ${sl.name} suchen` : `▶️ JETZT LESEN · Kapitel ${fmtCh(unread > 0 ? next : (info.latest ?? next))}`, url: go }]);
   const sites = (s.links || []).filter(l => okUrl(l.url)).slice(0, 4).map(l => ({ text: siteOf(l.url).name, url: fixAsura(l.url) }));
   if (sites.length) kb.push(sites);
-  if (auto && sl && okUrl(sl.url)) kb.push([{ text: '🔎 Nicht gefunden? Suchen', url: sl.url }]);
   if (unread > 0) {
     const row = [{ text: `Gelesen bis ${fmtCh(info.latest)}`, callback_data: `r|${s.uid}|${info.latest}` }];
     if (unread > 1) row.push({ text: '+1 gelesen', callback_data: `r|${s.uid}|${next}` });
@@ -601,16 +603,13 @@ async function syncTelegram(lib, feed, outbox) {
     const title = seriesTitle(s, info);
     const range = p.to - p.from > 1 && Number.isFinite(p.from) ? ` (${fmtCh(p.from + 1)}–${fmtCh(p.to)})` : '';
     const go = readUrl(s, info, (s.read || 0) + 1);
-    const sl = (s.links || []).length ? null : searchLink(s, info);
-    const auto = !(s.links || []).length && !!asuraLink(s, info);
-    const linkLine = !okUrl(go) ? '' : sl && !auto ? `📖 <a href="${esc(go)}">Auf ${esc(sl.name)} lesen</a>` : `📖 ${esc(go)}`;
-    const text = `<b>Neu: ${esc(title)}</b>\nKapitel ${fmtCh(p.to)} ist da${range}${info.latestSrc ? ` · ${esc(info.latestSrc)}` : ''}${linkLine ? '\n\n' + linkLine : ''}\n\n${[...(info.genres || []).slice(0, 4).map(tag), tag(title)].join(' ')}`;
+    const sl = (s.links || []).length || asuraLink(s) ? null : searchLink(s, info);
+    const text = `<b>Neu: ${esc(title)}</b>\nKapitel ${fmtCh(p.to)} ist da${range}${info.latestSrc ? ` · ${esc(info.latestSrc)}` : ''}\n\n${[...(info.genres || []).slice(0, 4).map(tag), tag(title)].join(' ')}`;
     const kb = [];
-    if (okUrl(go)) kb.push([{ text: sl ? `Auf ${sl.name} lesen` : `Weiterlesen ab Kapitel ${fmtCh((s.read || 0) + 1)}`, url: go }]);
-    if (auto && sl && okUrl(sl.url)) kb.push([{ text: '🔎 Nicht gefunden? Suchen', url: sl.url }]);
+    if (okUrl(go)) kb.push([{ text: sl ? `🔎 Auf ${sl.name} suchen` : `▶️ JETZT LESEN · Kapitel ${fmtCh((s.read || 0) + 1)}`, url: go }]);
     kb.push([{ text: `Gelesen bis ${fmtCh(p.to)}`, callback_data: `r|${s.uid}|${p.to}` }]);
     const reply = t.cards[s.uid] ? { reply_parameters: { message_id: t.cards[s.uid].id, allow_sending_without_reply: true } } : {};
-    const preview = okUrl(go) && (!sl || auto) ? { link_preview_options: { url: go, prefer_small_media: true } } : { disable_web_page_preview: true };
+    const preview = { disable_web_page_preview: true };
     await tg('sendMessage', { chat_id: TG_CHAT, text, parse_mode: 'HTML', ...preview, reply_markup: { inline_keyboard: kb }, ...reply })
       .catch(e => console.warn(e.message));
     await sleep(3100);

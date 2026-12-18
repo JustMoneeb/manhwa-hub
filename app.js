@@ -1,4 +1,4 @@
-import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFromUrl, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteModel, predict, norm, DEFAULT_EXCLUDE, excludeSet, isExcluded, visibleGenres } from './lib/core.js';
+import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFromUrl, asuraSlugFromUrl, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteModel, predict, norm, DEFAULT_EXCLUDE, excludeSet, isExcluded, visibleGenres } from './lib/core.js';
 
 {
   const $ = s => document.querySelector(s);
@@ -160,8 +160,8 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     const sites = [...new Set((s.links || []).map(l => siteOf(l.url).name))].join(', ');
     const next = readUrl(s, i, un > 0 ? read + 1 : (i.latest ?? read + 1));
     const sc = scoreOf(s, m);
-    const sl = (s.links || []).length ? null : searchLink(s, i);
-    const label = un > 0 ? (read ? 'Weiter ab ' + fmtCh(read + 1) : 'Ab Kapitel 1') : 'Öffnen';
+    const sl = (s.links || []).length || asuraLink(s) ? null : searchLink(s, i);
+    const label = `▶ Jetzt lesen · Kap. ${fmtCh(un > 0 ? read + 1 : (i.latest ?? read + 1))}`;
     const prog = follow || read
       ? `<div class="prog"><span>Kap. ${fmtCh(read)} / ${fmtCh(i.latest)}</span><span class="bar"><i style="width:${pct}%"></i></span>${un > 0 && follow ? `<span class="new">+${fmtCh(un)} neu</span>` : ''}</div>`
       : i.latest != null ? `<div class="prog"><span>${fmtCh(i.latest)} Kapitel</span></div>` : '';
@@ -177,7 +177,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
         ${i.error && i.latest == null ? `<div class="err-line">${esc(i.error)}</div>` : ''}
       </div>
       <div class="acts">
-        ${sl ? `<a class="btn primary grow" href="${esc(next || sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} lesen</a>`
+        ${sl ? `<a class="btn primary grow" href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} suchen</a>`
           : next ? `<a class="btn primary grow" href="${esc(next)}" target="_blank" rel="noopener">${label}</a>` : '<span class="grow"></span>'}
         ${s.status === 'plan' ? `<button type="button" data-act="start" title="Auf „Lese ich“ stellen, dann gibt es Benachrichtigungen">Lese ich</button>` : ''}
         ${un > 0 && follow ? `<button type="button" data-act="inc" title="Ein Kapitel gelesen">+1</button><button type="button" class="ico" data-act="all" title="Alles gelesen" aria-label="Alles gelesen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.5l4.5 4.5L15 8.5M10.5 16.5l.5.5L22 6"/></svg></button>` : ''}
@@ -308,7 +308,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   function openEdit(s) {
     editing = s;
     $('#editTitle').textContent = s ? titleOf(s) : 'Serie hinzufügen';
-    $('#fLinks').value = (s?.links || []).map(l => l.url).join('\n');
+    $('#fLinks').value = [...(s?.links || []).map(l => l.url), ...(s && asuraLink(s) && !(s.links || []).some(l => siteOf(l.url).id === 'asura') ? [asuraLink(s)] : [])].join('\n');
     $('#fTitle').value = s?.title || '';
     $('#fTitle').placeholder = s ? titleOf(s) : 'wird aus dem Link erkannt';
     statusSel.value = s?.status || 'reading';
@@ -329,12 +329,14 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   function detect() {
     const ls_ = linksFromField();
     const i = editing ? info(editing) : {};
-    const sl = editing && !ls_.length ? searchLink(editing, i) : null;
+    const auto = editing && !ls_.length ? asuraLink(editing) : null;
+    const sl = editing && !ls_.length && !auto ? searchLink(editing, i) : null;
+    if (auto) {
+      $('#fDetected').innerHTML = `Asura: <a href="${esc(auto)}" target="_blank" rel="noopener">${esc(auto.replace(/^https:\/\//, ''))}</a>. Falsche Seite? Den richtigen Asura-Link oben einfügen.`;
+      return;
+    }
     if (sl) {
-      const auto = asuraLink(editing, i);
-      $('#fDetected').innerHTML = auto
-        ? `Öffnet automatisch <a href="${esc(auto)}" target="_blank" rel="noopener">${esc(auto.replace(/^https:\/\//, ''))}</a>. Falls das nicht die richtige Seite ist: <a href="${esc(sl.url)}" target="_blank" rel="noopener">suchen</a> und die richtige Adresse oben einfügen.`
-        : `„<a href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} lesen</a>“ springt zum ersten Suchtreffer. Optional die Adresse oben einfügen, dann geht es direkt ins richtige Kapitel.`;
+      $('#fDetected').innerHTML = `Noch kein Asura-Link bekannt. <a href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} suchen</a>, die Serie öffnen und ihre Adresse oben einfügen (oder an deinen Telegram-Bot teilen). Danach geht „Weiterlesen“ direkt ins Kapitel.`;
       return;
     }
     $('#fDetected').textContent = ls_.length
@@ -367,6 +369,9 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
       muId: $('#fMu').value.trim() || null, upd: Date.now(),
     });
     if (!editing) lib.series.push(s);
+    // Asura-Link: geprüften Namen merken (Code wird immer aktuell ergänzt)
+    const aslug = links.map(asuraSlugFromUrl).find(Boolean);
+    if (aslug) { s.asura = aslug; s.links = s.links.filter(l => siteOf(l.url).id !== 'asura'); }
     // Asura-Link mit neuem Code? Gilt dann für alle Serien
     const ac = links.map(asuraFromUrl).find(Boolean);
     if (ac && (ac.code !== lib.settings?.asura?.code || ac.origin !== lib.settings?.asura?.origin)) lib.settings = { ...(lib.settings || {}), asura: ac };
