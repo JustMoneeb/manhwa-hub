@@ -86,7 +86,7 @@
       "latest": 29,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:22:09.068Z",
+      "checked": "2026-12-18T19:12:16.251Z",
       "error": null
     },
     "pu14lblr": {
@@ -484,7 +484,7 @@
       "latest": 42,
       "latestSrc": "Asura",
       "latestDate": "2026-12-10",
-      "checked": "2026-12-18T18:22:09.640Z",
+      "checked": "2026-12-18T19:12:16.974Z",
       "error": null
     },
     "xz80qi4k": {
@@ -1318,7 +1318,7 @@
       "latest": 66,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:22:10.443Z",
+      "checked": "2026-12-18T19:12:17.735Z",
       "error": null
     },
     "n868iny5": {
@@ -3370,7 +3370,7 @@
       "latest": 44,
       "latestSrc": "Asura",
       "latestDate": "2026-11-13",
-      "checked": "2026-12-18T18:22:11.419Z",
+      "checked": "2026-12-18T19:12:18.612Z",
       "error": null
     },
     "h976j6tk": {
@@ -4820,7 +4820,7 @@
       "latest": 10,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:22:12.077Z",
+      "checked": "2026-12-18T19:12:19.405Z",
       "error": null
     },
     "2l12nft6": {
@@ -4893,7 +4893,7 @@
       "latest": 44,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:22:12.832Z",
+      "checked": "2026-12-18T19:12:20.193Z",
       "error": null
     },
     "mvnudaja": {
@@ -5830,7 +5830,7 @@
       "latest": 206,
       "latestSrc": "Asura",
       "latestDate": "2026-11-25",
-      "checked": "2026-12-18T18:22:13.708Z",
+      "checked": "2026-12-18T19:12:21.019Z",
       "error": null
     },
     "znhcy15k": {
@@ -6268,7 +6268,7 @@
       "latest": 129,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:22:14.515Z",
+      "checked": "2026-12-18T19:12:21.744Z",
       "error": null
     },
     "5f43c0q2": {
@@ -6702,7 +6702,7 @@
       "latest": 320,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:22:15.360Z",
+      "checked": "2026-12-18T19:12:22.534Z",
       "error": null
     },
     "qlme7mod": {
@@ -7201,7 +7201,7 @@
       "latest": 235,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:22:16.091Z",
+      "checked": "2026-12-18T19:12:23.351Z",
       "error": null
     },
     "h79n85r4": {
@@ -7558,7 +7558,7 @@
       "latest": 86,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:22:16.863Z",
+      "checked": "2026-12-18T19:12:24.250Z",
       "error": null
     },
     "v5bnxgde": {
@@ -8731,7 +8731,7 @@
       "latest": 33,
       "latestSrc": "Asura",
       "latestDate": "2026-10-17",
-      "checked": "2026-12-18T18:22:17.657Z",
+      "checked": "2026-12-18T19:12:24.962Z",
       "error": null
     },
     "septkv5k": {
@@ -8958,7 +8958,7 @@
       "latest": 77,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:22:18.435Z",
+      "checked": "2026-12-18T19:12:25.816Z",
       "error": null
     },
     "wrk0qhc6": {
@@ -9626,7 +9626,7 @@
       "latest": 123,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:22:19.240Z",
+      "checked": "2026-12-18T19:12:26.586Z",
       "error": null
     },
     "q8uq3ytn": {
@@ -9969,7 +9969,7 @@
       "latest": 167,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:22:20.043Z",
+      "checked": "2026-12-18T19:12:27.385Z",
       "error": null
     },
     "gcg12e96": {
@@ -10574,7 +10574,7 @@
       "latest": 125,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:22:20.871Z",
+      "checked": "2026-12-18T19:12:28.173Z",
       "error": null
     },
     "j2uu3279": {
@@ -11362,7 +11362,7 @@
       "latest": 28,
       "latestSrc": "Asura",
       "latestDate": "2026-12-10",
-      "checked": "2026-12-18T18:22:21.710Z",
+      "checked": "2026-12-18T19:12:28.945Z",
       "error": null
     },
     "zka6heve": {
@@ -11419,6 +11419,10 @@
         }
       ],
       "groups": {
+        "RumiTL": {
+          "ch": 239,
+          "date": "2026-12-18"
+        },
         "Asura": {
           "ch": 238,
           "date": "2026-12-14"
@@ -11431,7 +11435,7 @@
       "latest": 238,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:22:22.452Z",
+      "checked": "2026-12-18T19:12:29.734Z",
       "error": null
     },
     "2nt06toa": {
@@ -12999,7 +13003,7 @@
       "latest": 139,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:22:23.265Z",
+      "checked": "2026-12-18T19:12:30.556Z",
       "error": null
     },
     "38k2jmm9": {
@@ -13926,7 +13930,7 @@
       "latest": 157,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:22:24.053Z",
+      "checked": "2026-12-18T19:12:31.319Z",
       "error": null
     },
     "wakny0i3": {
@@ -14259,7 +14263,7 @@
       "latest": 164,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:22:24.850Z",
+      "checked": "2026-12-18T19:12:32.123Z",
       "error": null
     },
     "d1elh7uf": {
@@ -14854,7 +14858,7 @@
       "latest": 150,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:22:25.763Z",
+      "checked": "2026-12-18T19:12:32.921Z",
       "error": null
     },
     "v67us8fb": {
@@ -15132,7 +15136,7 @@
       "latest": 225,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:22:26.462Z",
+      "checked": "2026-12-18T19:12:33.746Z",
       "error": null
     },
     "w9bpgivl": {
@@ -15568,7 +15572,7 @@
       "latest": 21,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:22:27.302Z",
+      "checked": "2026-12-18T19:12:34.523Z",
       "error": null
     },
     "43ynp9i3": {
@@ -16377,7 +16381,7 @@
       "latest": 27,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:22:28.063Z",
+      "checked": "2026-12-18T19:12:35.328Z",
       "error": null
     },
     "ceecwsug": {
@@ -16917,7 +16921,7 @@
       "latest": 183,
       "latestSrc": "Flame",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:21:30.947Z",
+      "checked": "2026-12-18T19:11:38.225Z",
       "error": null
     },
     "yrxzoevq": {
@@ -16988,7 +16992,7 @@
       "latest": 114,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-12-09",
-      "checked": "2026-12-18T18:21:31.176Z",
+      "checked": "2026-12-18T19:11:38.462Z",
       "error": null
     },
     "39k8cqge": {
@@ -17059,7 +17063,7 @@
       "latest": 226,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-12-09",
-      "checked": "2026-12-18T18:21:31.373Z",
+      "checked": "2026-12-18T19:11:38.622Z",
       "error": null
     },
     "2dwtrmzb": {
@@ -17126,7 +17130,7 @@
       "latest": 90,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-12-07",
-      "checked": "2026-12-18T18:21:32.147Z",
+      "checked": "2026-12-18T19:11:39.336Z",
       "error": null
     },
     "tx65wa0m": {
@@ -17195,7 +17199,7 @@
       "latest": 159,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-12-02",
-      "checked": "2026-12-18T18:21:32.924Z",
+      "checked": "2026-12-18T19:11:40.242Z",
       "error": null
     },
     "l79z62mi": {
@@ -17268,7 +17272,7 @@
       "latest": 52,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-11-14",
-      "checked": "2026-12-18T18:21:33.654Z",
+      "checked": "2026-12-18T19:11:41.006Z",
       "error": null
     },
     "px4pkuxb": {
@@ -17341,7 +17345,7 @@
       "latest": 206,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-10-29",
-      "checked": "2026-12-18T18:21:34.540Z",
+      "checked": "2026-12-18T19:11:41.788Z",
       "error": null
     },
     "d4iedftg": {
@@ -17408,7 +17412,7 @@
       "latest": 518,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-10-28",
-      "checked": "2026-12-18T18:21:35.346Z",
+      "checked": "2026-12-18T19:11:42.563Z",
       "error": null
     },
     "3ih5o813": {
@@ -17479,7 +17483,7 @@
       "latest": 195,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-08-18",
-      "checked": "2026-12-18T18:21:36.101Z",
+      "checked": "2026-12-18T19:11:43.376Z",
       "error": null
     },
     "596utjqi": {
@@ -17548,7 +17552,7 @@
       "latest": 159,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-10-14",
-      "checked": "2026-12-18T18:21:36.839Z",
+      "checked": "2026-12-18T19:11:44.201Z",
       "error": null
     },
     "52dlt1x8": {
@@ -17633,7 +17637,7 @@
       "latest": 29,
       "latestSrc": "Mangacow",
       "latestDate": "2016-06-25",
-      "checked": "2026-12-18T18:21:37.656Z",
+      "checked": "2026-12-18T19:11:45.038Z",
       "error": null
     },
     "89cnw71b": {
@@ -17728,7 +17732,7 @@
       "latest": 28,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-08-31",
-      "checked": "2026-12-18T18:21:38.703Z",
+      "checked": "2026-12-18T19:11:45.988Z",
       "error": null
     },
     "t4yyoaey": {
@@ -17801,7 +17805,7 @@
       "latest": 129,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-08-24",
-      "checked": "2026-12-18T18:21:39.282Z",
+      "checked": "2026-12-18T19:11:46.555Z",
       "error": null
     },
     "2r377y7b": {
@@ -17872,7 +17876,7 @@
       "latest": 76,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-08-20",
-      "checked": "2026-12-18T18:21:40.104Z",
+      "checked": "2026-12-18T19:11:47.380Z",
       "error": null
     },
     "i8zk7l2d": {
@@ -17905,7 +17909,7 @@
       "latest": 113,
       "latestSrc": "Flame",
       "latestDate": "2026-03-18",
-      "checked": "2026-12-18T18:21:40.952Z",
+      "checked": "2026-12-18T19:11:48.208Z",
       "error": null
     },
     "wuchrm13": {
@@ -17978,7 +17982,7 @@
       "latest": 221,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-07-26",
-      "checked": "2026-12-18T18:21:40.952Z",
+      "checked": "2026-12-18T19:11:48.208Z",
       "error": null
     },
     "vkqiwnvl": {
@@ -18051,7 +18055,7 @@
       "latest": 223,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-07-17",
-      "checked": "2026-12-18T18:21:41.812Z",
+      "checked": "2026-12-18T19:11:49.015Z",
       "error": null
     },
     "q7ll85qd": {
@@ -18124,7 +18128,7 @@
       "latest": 119,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-06-03",
-      "checked": "2026-12-18T18:21:42.563Z",
+      "checked": "2026-12-18T19:11:49.738Z",
       "error": null
     },
     "e9i8uuvb": {
@@ -18197,7 +18201,7 @@
       "latest": 169,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-05-12",
-      "checked": "2026-12-18T18:21:43.390Z",
+      "checked": "2026-12-18T19:11:50.598Z",
       "error": null
     },
     "j9c0c110": {
@@ -18270,7 +18274,7 @@
       "latest": 153,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-01-22",
-      "checked": "2026-12-18T18:21:44.038Z",
+      "checked": "2026-12-18T19:11:51.333Z",
       "error": null
     },
     "g9cxrd0r": {
@@ -18349,7 +18353,7 @@
       "latest": 176,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-01-17",
-      "checked": "2026-12-18T18:21:44.901Z",
+      "checked": "2026-12-18T19:11:52.222Z",
       "error": null
     },
     "isa3mya6": {
@@ -18424,7 +18428,7 @@
       "latest": 130,
       "latestSrc": "Flame Comics",
       "latestDate": "2026-01-16",
-      "checked": "2026-12-18T18:21:45.795Z",
+      "checked": "2026-12-18T19:11:52.942Z",
       "error": null
     },
     "he1v10k1": {
@@ -18499,7 +18503,7 @@
       "latest": 266,
       "latestSrc": "Flame Comics",
       "latestDate": "2025-09-29",
-      "checked": "2026-12-18T18:21:46.557Z",
+      "checked": "2026-12-18T19:11:53.834Z",
       "error": null
     },
     "6ckn2rx1": {
@@ -18562,7 +18566,7 @@
       "latest": 11,
       "latestSrc": "Flame Comics",
       "latestDate": "2025-08-19",
-      "checked": "2026-12-18T18:21:47.246Z",
+      "checked": "2026-12-18T19:11:54.618Z",
       "error": null
     },
     "eqjvddic": {
@@ -18645,7 +18649,7 @@
       "latest": 10,
       "latestSrc": "Flame Comics",
       "latestDate": "2025-07-09",
-      "checked": "2026-12-18T18:21:48.070Z",
+      "checked": "2026-12-18T19:11:55.358Z",
       "error": null
     },
     "ea4d4poi": {
@@ -18716,7 +18720,7 @@
       "latest": 9,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2021-04-04",
-      "checked": "2026-12-18T18:21:48.981Z",
+      "checked": "2026-12-18T19:11:56.164Z",
       "error": null
     },
     "8hsx8myw": {
@@ -18787,7 +18791,7 @@
       "latest": 144,
       "latestSrc": "Flame Comics",
       "latestDate": "2025-05-19",
-      "checked": "2026-12-18T18:21:49.689Z",
+      "checked": "2026-12-18T19:11:56.953Z",
       "error": null
     },
     "po7mqf6g": {
@@ -18856,7 +18860,7 @@
       "latest": 161,
       "latestSrc": "Flame Comics",
       "latestDate": "2025-05-14",
-      "checked": "2026-12-18T18:21:50.440Z",
+      "checked": "2026-12-18T19:11:57.838Z",
       "error": null
     },
     "zxnu9vt7": {
@@ -18891,7 +18895,7 @@
       "latest": 0,
       "latestSrc": "Flame",
       "latestDate": "2021-06-12",
-      "checked": "2026-12-18T18:21:51.268Z",
+      "checked": "2026-12-18T19:11:58.641Z",
       "error": null
     },
     "ksiyihnh": {
@@ -18986,7 +18990,7 @@
       "latest": 200,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2023-05-31",
-      "checked": "2026-12-18T18:21:51.268Z",
+      "checked": "2026-12-18T19:11:58.641Z",
       "error": null
     },
     "8xw4zgtq": {
@@ -19059,7 +19063,7 @@
       "latest": 100,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-11-30",
-      "checked": "2026-12-18T18:21:52.053Z",
+      "checked": "2026-12-18T19:11:59.324Z",
       "error": null
     },
     "i82z90s8": {
@@ -19130,7 +19134,7 @@
       "latest": 201,
       "latestSrc": "Genztoons",
       "latestDate": "2026-07-08",
-      "checked": "2026-12-18T18:21:52.997Z",
+      "checked": "2026-12-18T19:12:00.273Z",
       "error": null,
       "newAt": "2026-12-18T16:35:17.266Z"
     },
@@ -19202,7 +19206,7 @@
       "latest": 120,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-09-05",
-      "checked": "2026-12-18T18:21:53.727Z",
+      "checked": "2026-12-18T19:12:00.931Z",
       "error": null
     },
     "bua95n8u": {
@@ -19271,7 +19275,7 @@
       "latest": 16,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2022-07-04",
-      "checked": "2026-12-18T18:21:54.612Z",
+      "checked": "2026-12-18T19:12:01.829Z",
       "error": null
     },
     "c6ufgk0d": {
@@ -19348,7 +19352,7 @@
       "latest": 85,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-05-05",
-      "checked": "2026-12-18T18:21:55.321Z",
+      "checked": "2026-12-18T19:12:02.763Z",
       "error": null
     },
     "oslqa7pl": {
@@ -19411,7 +19415,7 @@
       "latest": 37,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2022-08-27",
-      "checked": "2026-12-18T18:21:56.098Z",
+      "checked": "2026-12-18T19:12:03.481Z",
       "error": null
     },
     "cilsm22q": {
@@ -19482,7 +19486,7 @@
       "latest": 21,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-06-24",
-      "checked": "2026-12-18T18:21:56.862Z",
+      "checked": "2026-12-18T19:12:04.167Z",
       "error": null
     },
     "8xxjjlr3": {
@@ -19555,7 +19559,7 @@
       "latest": 120,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-07-22",
-      "checked": "2026-12-18T18:21:57.713Z",
+      "checked": "2026-12-18T19:12:05.004Z",
       "error": null
     },
     "456syxyg": {
@@ -19626,7 +19630,7 @@
       "latest": 107,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-08-31",
-      "checked": "2026-12-18T18:21:58.568Z",
+      "checked": "2026-12-18T19:12:05.740Z",
       "error": null
     },
     "lfj9bj45": {
@@ -19699,7 +19703,7 @@
       "latest": 46,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2022-09-24",
-      "checked": "2026-12-18T18:21:59.408Z",
+      "checked": "2026-12-18T19:12:06.653Z",
       "error": null
     },
     "1ibl46cj": {
@@ -19786,7 +19790,7 @@
       "latest": 17,
       "latestSrc": "Flame Comics",
       "latestDate": "2023-11-05",
-      "checked": "2026-12-18T18:22:00.300Z",
+      "checked": "2026-12-18T19:12:07.431Z",
       "error": null
     },
     "fk4gqve4": {
@@ -19867,7 +19871,7 @@
       "latest": 64,
       "latestSrc": "Flame Comics",
       "latestDate": "2023-12-28",
-      "checked": "2026-12-18T18:22:00.948Z",
+      "checked": "2026-12-18T19:12:08.213Z",
       "error": null
     },
     "ogolvlqv": {
@@ -19934,7 +19938,7 @@
       "latest": 16,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2022-03-01",
-      "checked": "2026-12-18T18:22:01.662Z",
+      "checked": "2026-12-18T19:12:09.294Z",
       "error": null
     },
     "sxfwiljq": {
@@ -20009,7 +20013,7 @@
       "latest": 89,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2022-10-13",
-      "checked": "2026-12-18T18:22:02.567Z",
+      "checked": "2026-12-18T19:12:09.774Z",
       "error": null
     },
     "7k775de9": {
@@ -20086,7 +20090,7 @@
       "latest": 101,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-01-22",
-      "checked": "2026-12-18T18:22:03.505Z",
+      "checked": "2026-12-18T19:12:10.640Z",
       "error": null
     },
     "tkbz754o": {
@@ -20165,7 +20169,7 @@
       "latest": 131,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-09-24",
-      "checked": "2026-12-18T18:22:04.270Z",
+      "checked": "2026-12-18T19:12:11.464Z",
       "error": null
     },
     "bzbsmg3z": {
@@ -20232,7 +20236,7 @@
       "latest": 7,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2022-03-01",
-      "checked": "2026-12-18T18:22:05.006Z",
+      "checked": "2026-12-18T19:12:12.193Z",
       "error": null
     },
     "nyn0do1z": {
@@ -20303,7 +20307,7 @@
       "latest": 79,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-03-13",
-      "checked": "2026-12-18T18:22:05.673Z",
+      "checked": "2026-12-18T19:12:12.966Z",
       "error": null
     },
     "ikyixl14": {
@@ -20384,7 +20388,7 @@
       "latest": 50,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-07-30",
-      "checked": "2026-12-18T18:22:06.596Z",
+      "checked": "2026-12-18T19:12:13.812Z",
       "error": null
     },
     "s9lzunmo": {
@@ -20459,7 +20463,7 @@
       "latest": 74,
       "latestSrc": "FLAME-SCANS",
       "latestDate": "2023-08-20",
-      "checked": "2026-12-18T18:22:07.247Z",
+      "checked": "2026-12-18T19:12:14.547Z",
       "error": null
     },
     "ydqgks33": {
@@ -20534,7 +20538,7 @@
       "latest": 107,
       "latestSrc": "Flame Comics",
       "latestDate": "2024-02-24",
-      "checked": "2026-12-18T18:22:08.076Z",
+      "checked": "2026-12-18T19:12:15.453Z",
       "error": null
     },
     "5rfm10xf": {
@@ -20571,7 +20575,7 @@
       "latest": 100,
       "latestSrc": "Flame",
       "latestDate": "2024-03-07",
-      "checked": "2026-12-18T18:22:10.443Z",
+      "checked": "2026-12-18T19:12:18.612Z",
       "error": null
     }
   },
@@ -22089,5 +22093,5 @@
     ],
     "indexHash": -753368260
   },
-  "updatedAt": "2026-12-18T19:01:19.561Z"
+  "updatedAt": "2026-12-18T19:12:36.183Z"
 }
