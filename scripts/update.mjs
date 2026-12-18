@@ -180,8 +180,11 @@ const tag = s => '#' + String(s).replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 40);
 function seriesTitle(s, info) { return s.title || info?.title || titleFromUrl(s.links?.[0]?.url) || 'Unbenannt'; }
 
 // Nachrichten an den Bot: Links hinzufügen, "Gelesen"-Knöpfe, /id
+// Telegram ist abschaltbar: settings.telegram = false in der Bibliothek (Standard: aus)
+const tgOn = lib => !!TG_TOKEN && lib.settings?.telegram === true;
+
 async function handleBot(lib, feed, replies) {
-  if (!TG_TOKEN) return false;
+  if (!tgOn(lib)) return false;
   let changed = false;
   console.log(`Telegram: Bot-Nummer ${TG_TOKEN.split(':')[0] || '–'}, Token-Länge ${TG_TOKEN.length}`);
   await tg('getMe', {}).then(me => console.log(`Telegram: angemeldet als @${me.username}`)).catch(e => console.warn('Telegram getMe: ' + e.message));
@@ -353,7 +356,8 @@ async function run() {
   // Erst speichern, dann Telegram: so geht der Kapitelstand nie verloren.
   if (libChanged) await writeJson(LIB, lib);
   await writeJson(FEED, feed);
-  try { await syncTelegram(lib, feed, outbox); } catch (e) { console.warn('Telegram:', e.message); }
+  if (tgOn(lib)) { try { await syncTelegram(lib, feed, outbox); } catch (e) { console.warn('Telegram:', e.message); } }
+  else console.log('Telegram: abgeschaltet.');
   await writeJson(FEED, feed);
   if (blockedSites.size) console.log(`Gesperrt für diesen Server: ${[...blockedSites].join(', ')} – dort zählt MangaUpdates.`);
   console.log(`\n${checked} von ${lib.series.length} Serien geprüft (${skipped} noch nicht fällig), ${outbox.posts.length} Benachrichtigungen, ${feed.recs.length} Empfehlungen.`);

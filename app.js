@@ -273,7 +273,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   }
 
   function vTaste(m) {
-    if (!m.rated) return `<section class="hero"><h1>Dein Geschmack</h1></section><p class="empty">Bewerte deine Serien von 1 bis 10. Daraus lernt die App, welche Genres du magst, und sortiert danach Bibliothek, Empfehlungen und den Telegram-Index.</p>`;
+    if (!m.rated) return `<section class="hero"><h1>Dein Geschmack</h1></section><p class="empty">Bewerte deine Serien von 1 bis 10. Daraus lernt die App, welche Genres du magst, und sortiert danach Bibliothek und Empfehlungen.</p>`;
     const top = m.genres.filter(g => g.rated);
     const max = Math.max(0.5, ...top.map(g => Math.abs(g.aff)));
     const fav = top[0];
@@ -336,7 +336,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
       return;
     }
     if (sl) {
-      $('#fDetected').innerHTML = `Noch kein Asura-Link bekannt. <a href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} suchen</a>, die Serie öffnen und ihre Adresse oben einfügen (oder an deinen Telegram-Bot teilen). Danach geht „Weiterlesen“ direkt ins Kapitel.`;
+      $('#fDetected').innerHTML = `Noch kein Asura-Link bekannt. <a href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} suchen</a>, die Serie öffnen und ihre Adresse oben einfügen. Danach geht „Jetzt lesen“ direkt ins Kapitel.`;
       return;
     }
     $('#fDetected').textContent = ls_.length
