@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Manhwa Hub</title>
 <meta name="description" content="Deine Manhwa- und Webtoon-Bibliothek: neue Kapitel von Asura, Flame, Manhuatop, MGRead und mehr an einem Ort, sortiert nach Genre und deinem Geschmack.">
-<meta name="theme-color" content="#121317">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manhwa Hub">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -25,11 +30,11 @@
   <button id="setBtn" class="icon-btn" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
-<nav class="tabs" id="tabs">
-  <button type="button" data-tab="updates">Neu <b id="newCount"></b></button>
-  <button type="button" data-tab="library">Bibliothek</button>
-  <button type="button" data-tab="discover">Entdecken</button>
-  <button type="button" data-tab="taste">Geschmack</button>
+<nav class="tabs" id="tabs" aria-label="Ansichten">
+  <button type="button" data-tab="updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Neu</span><b id="newCount"></b></button>
+  <button type="button" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Bibliothek</span></button>
+  <button type="button" data-tab="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg><span>Entdecken</span></button>
+  <button type="button" data-tab="taste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Geschmack</span></button>
 </nav>
 
 <div id="banner"></div>
@@ -38,25 +43,28 @@
 <dialog id="edit">
   <form id="editForm" method="dialog">
     <h2 id="editTitle">Serie</h2>
-    <label>Links zu den Seiten, auf denen du liest <small>(einer pro Zeile)</small>
-      <textarea id="fLinks" rows="3" placeholder="https://asurascans.com/series/…&#10;https://flamecomics.xyz/series/2"></textarea>
-    </label>
-    <p id="fDetected" class="hint"></p>
-    <label>Titel <small>(leer = automatisch erkennen)</small>
-      <input id="fTitle" type="text" autocomplete="off">
-    </label>
-    <div class="row2">
+    <div class="row2 keep2">
       <label>Status
         <select id="fStatus"></select>
       </label>
       <label>Gelesen bis Kapitel
         <span class="stepper"><button type="button" data-step="-1" aria-label="weniger">−</button><input id="fRead" type="number" min="0" step="any" inputmode="decimal"><button type="button" data-step="1" aria-label="mehr">+</button></span>
+        <button type="button" id="fLatest" class="mini" hidden></button>
       </label>
     </div>
     <fieldset class="rating">
       <legend>Deine Wertung</legend>
       <div id="fRating" role="radiogroup"></div>
     </fieldset>
+    <div class="linkblock">
+      <label>Links zu den Seiten, auf denen du liest <small>(einer pro Zeile)</small>
+        <textarea id="fLinks" rows="3" placeholder="https://asurascans.com/series/…&#10;https://flamecomics.xyz/series/2"></textarea>
+      </label>
+      <p id="fDetected" class="hint"></p>
+      <label>Titel <small>(leer = automatisch erkennen)</small>
+        <input id="fTitle" type="text" autocomplete="off">
+      </label>
+    </div>
     <label>Notiz
       <input id="fNotes" type="text" autocomplete="off">
     </label>

@@ -133,7 +133,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
   };
   const stamp = () => `geprüft ${ago(feed.updatedAt)}`;
   const dateDe = d => d ? new Date(d + (d.length === 10 ? 'T12:00' : '')).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) : '';
-  function setSync(t, err) { const b = $('#sync'); b.textContent = t; b.classList.toggle('err', !!err); }
+  function setSync(t, err) { const b = $('#sync'); b.innerHTML = t.startsWith('geprüft ') ? `<span class="hide-sm">geprüft </span>${esc(t.slice(8))}` : esc(t); b.title = t; b.classList.toggle('err', !!err); }
   let toastT;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
   const cover = (url, t) => url
@@ -154,28 +154,33 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
   }
 
   function cardHtml(s, m) {
-    const i = info(s), t = titleOf(s), un = unreadOf(s), read = s.read || 0;
+    const i = info(s), t = titleOf(s), un = unreadOf(s), read = s.read || 0, follow = FOLLOW.has(s.status);
     const pct = i.latest ? Math.min(100, (read / i.latest) * 100) : 0;
     const sites = [...new Set((s.links || []).map(l => siteOf(l.url).name))].join(', ');
     const next = readUrl(s, i, un > 0 ? read + 1 : (i.latest ?? read + 1));
     const sc = scoreOf(s, m);
     const sl = (s.links || []).length ? null : searchLink(s, i);
-    return `<article class="card${un > 0 && FOLLOW.has(s.status) ? ' unread' : ''}" data-uid="${esc(s.uid)}">
-      ${cover(i.cover, t)}
-      <div>
+    const label = un > 0 ? (read ? 'Weiter ab ' + fmtCh(read + 1) : 'Ab Kapitel 1') : 'Öffnen';
+    const prog = follow || read
+      ? `<div class="prog"><span>Kap. ${fmtCh(read)} / ${fmtCh(i.latest)}</span><span class="bar"><i style="width:${pct}%"></i></span>${un > 0 && follow ? `<span class="new">+${fmtCh(un)} neu</span>` : ''}</div>`
+      : i.latest != null ? `<div class="prog"><span>${fmtCh(i.latest)} Kapitel</span></div>` : '';
+    return `<article class="card${un > 0 && follow ? ' unread' : ''}" data-uid="${esc(s.uid)}">
+      <div class="cv" data-act="edit">${cover(i.cover, t)}</div>
+      <div class="body">
         <span class="score${s.rating ? ' mine' : ''}" title="${s.rating ? 'Deine Wertung' : 'Vorhersage nach deinem Geschmack'}">${s.rating ? '★ ' + s.rating : '≈ ' + sc}</span>
-        <h3>${esc(t)}</h3>
+        <h3 data-act="edit">${esc(t)}</h3>
         <div class="meta">${esc([STATUS[s.status], i.type, sites].filter(Boolean).join(' · '))}</div>
         <div class="tags">${(i.genres || []).slice(0, 4).map(g => `<span>${esc(g)}</span>`).join('')}</div>
-        <div class="prog"><span>Kap. ${fmtCh(read)} / ${fmtCh(i.latest)}</span><span class="bar"><i style="width:${pct}%"></i></span>${un > 0 ? `<span class="new">+${fmtCh(un)} neu</span>` : ''}</div>
+        ${prog}
         ${i.latest != null ? `<div class="meta">Neuestes: ${fmtCh(i.latest)}${i.latestSrc ? ' bei ' + esc(i.latestSrc) : ''}${i.latestDate ? ', ' + dateDe(i.latestDate) : ''}</div>` : i.checked ? '' : '<div class="meta">Wird beim nächsten Check erkannt</div>'}
         ${i.error && i.latest == null ? `<div class="err-line">${esc(i.error)}</div>` : ''}
-        <div class="acts" style="margin-top:8px">
-          ${sl ? `<a class="btn primary" href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} lesen</a><button type="button" data-act="edit">Link speichern</button>`
-            : next ? `<a class="btn primary" href="${esc(next)}" target="_blank" rel="noopener">${un > 0 ? 'Weiter ab ' + fmtCh(read + 1) : 'Öffnen'}</a>` : ''}
-          ${un > 0 ? `<button type="button" data-act="inc">+1</button><button type="button" data-act="all">Alles gelesen</button>` : ''}
-          <button type="button" data-act="edit">Bearbeiten</button>
-        </div>
+      </div>
+      <div class="acts">
+        ${sl ? `<a class="btn primary grow" href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} lesen</a>`
+          : next ? `<a class="btn primary grow" href="${esc(next)}" target="_blank" rel="noopener">${label}</a>` : '<span class="grow"></span>'}
+        ${s.status === 'plan' ? `<button type="button" data-act="start" title="Auf „Lese ich“ stellen, dann gibt es Benachrichtigungen">Lese ich</button>` : ''}
+        ${un > 0 && follow ? `<button type="button" data-act="inc" title="Ein Kapitel gelesen">+1</button><button type="button" class="ico" data-act="all" title="Alles gelesen" aria-label="Alles gelesen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.5l4.5 4.5L15 8.5M10.5 16.5l.5.5L22 6"/></svg></button>` : ''}
+        <button type="button" class="ico" data-act="edit" title="Bearbeiten${sl ? ' und Link speichern' : ''}" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
       </div>
     </article>`;
   }
@@ -207,27 +212,36 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
     return list.sort(by);
   }
 
+  let limit = 40;
+  const SHELF_MAX = 24;
   function vLibrary(m) {
     if (!lib.series.length) return emptyState();
     const genres = m.genres.map(g => g.genre);
-    const list = filtered(m);
     const controls = `<section class="hero"><h1>${lib.series.length} Serien</h1><p>${lib.series.filter(s => s.status === 'reading').length} am Lesen · ${m.rated} bewertet</p></section>
       <div class="controls">
-        <input type="search" id="q" placeholder="Suchen…" value="${esc(ui.q)}" aria-label="Suchen">
+        <input type="search" id="q" placeholder="Suchen…" value="${esc(ui.q)}" aria-label="Suchen" enterkeyhint="search" autocomplete="off">
         <select id="status" aria-label="Status"><option value="active">Aktiv</option><option value="all">Alle</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
-        <select id="sort" aria-label="Sortierung"><option value="taste">Nach Geschmack</option><option value="rating">Meine Wertung</option><option value="latest">Neueste Kapitel</option><option value="unread">Meiste ungelesen</option><option value="az">A–Z</option></select>
-        <span class="seg" role="group" aria-label="Ansicht"><button type="button" data-view="genres" aria-pressed="${ui.view === 'genres'}">Genres</button><button type="button" data-view="list" aria-pressed="${ui.view === 'list'}">Liste</button></span>
+        <select id="sort" aria-label="Sortierung"><option value="taste">Geschmack</option><option value="rating">Meine Wertung</option><option value="latest">Neueste</option><option value="unread">Ungelesen</option><option value="az">A–Z</option></select>
+        <span class="seg" role="group" aria-label="Ansicht"><button type="button" data-view="genres" aria-label="Genre-Reihen" title="Genre-Reihen" aria-pressed="${ui.view === 'genres'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Genres</span></button><button type="button" data-view="list" aria-label="Liste" title="Liste" aria-pressed="${ui.view === 'list'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Liste</span></button></span>
       </div>
       <div class="chips" id="genreChips"><button type="button" class="chip" data-genre="" aria-pressed="${!ui.genre}">Alle Genres</button>${genres.map(g => `<button type="button" class="chip" data-genre="${esc(g)}" aria-pressed="${ui.genre === g}">${esc(g)}</button>`).join('')}</div>`;
     const sel = html => html.replace(`value="${ui.status}"`, `value="${ui.status}" selected`).replace(`value="${ui.sort}"`, `value="${ui.sort}" selected`);
-    if (!list.length) return sel(controls) + `<p class="empty">Keine Serie passt zu diesem Filter.</p>`;
-    if (ui.view === 'list' || ui.genre) return sel(controls) + `<div class="list">${list.map(s => cardHtml(s, m)).join('')}</div>`;
+    return sel(controls) + `<div id="libResults">${libResults(m)}</div>`;
+  }
+  function libResults(m) {
+    const list = filtered(m);
+    if (!list.length) return `<p class="empty">Keine Serie passt zu diesem Filter.</p>`;
+    if (ui.view === 'list' || ui.genre || ui.q) {
+      const more = list.length - limit;
+      return `<p class="count">${list.length} ${list.length === 1 ? 'Serie' : 'Serien'}</p><div class="list">${list.slice(0, limit).map(s => cardHtml(s, m)).join('')}</div>
+        ${more > 0 ? `<button type="button" class="btn more" data-act="more">${Math.min(more, 40)} weitere anzeigen (noch ${more})</button>` : ''}`;
+    }
     // Genre-Reihen, Genres nach deinem Geschmack sortiert
     const rows = m.genres.map(g => ({ g, items: list.filter(s => (info(s).genres || []).includes(g.genre)) })).filter(r => r.items.length);
     const none = list.filter(s => !(info(s).genres || []).length);
     if (none.length) rows.push({ g: { genre: 'Noch ohne Genre', avg: null }, items: none });
-    return sel(controls) + rows.map(({ g, items }) => `<section class="genre-row"><header><h2>${esc(g.genre)}</h2><span>${items.length} · ${g.avg != null ? 'dein Schnitt ' + g.avg.toFixed(1) : 'noch unbewertet'}</span></header>
-      <div class="shelf">${items.map(s => tile(s, m)).join('')}</div></section>`).join('');
+    return rows.map(({ g, items }) => `<section class="genre-row"><header><h2>${esc(g.genre)}</h2><span>${items.length} · ${g.avg != null ? 'dein Schnitt ' + g.avg.toFixed(1) : 'noch unbewertet'}</span>${items.length > SHELF_MAX && g.genre !== 'Noch ohne Genre' ? `<button type="button" class="all-link" data-genre="${esc(g.genre)}">Alle</button>` : ''}</header>
+      <div class="shelf">${items.slice(0, SHELF_MAX).map(s => tile(s, m)).join('')}${items.length > SHELF_MAX && g.genre !== 'Noch ohne Genre' ? `<button type="button" class="tile more-tile" data-genre="${esc(g.genre)}"><span class="cover">+${items.length - SHELF_MAX}</span><span class="t">Alle ${esc(g.genre)}</span></button>` : ''}</div></section>`).join('');
   }
 
   function tile(s, m) {
@@ -302,9 +316,13 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
     $('#fMu').value = s?.muId || '';
     setRating(s?.rating || 0);
     $('#fDelete').hidden = !s;
+    $('#editForm').classList.toggle('adding', !s);
+    const lat = s ? info(s).latest : null;
+    $('#fLatest').hidden = lat == null;
+    if (lat != null) { $('#fLatest').textContent = `Bis ${fmtCh(lat)} (neuestes)`; $('#fLatest').dataset.n = lat; }
     detect();
     $('#edit').showModal();
-    if (!s) $('#fLinks').focus();
+    if (!s) $('#fLinks').focus(); else $('#edit form').scrollTop = 0;
   }
   function linksFromField() { return $('#fLinks').value.split(/\s+/).map(x => x.trim()).filter(x => /^https?:\/\//.test(x)); }
   function detect() {
@@ -323,6 +341,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
   $('#fRating').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRating(Number(b.dataset.r)); });
   document.querySelectorAll('.stepper button').forEach(b => b.addEventListener('click', () => { const f = $('#fRead'); f.value = Math.max(0, (Number(f.value) || 0) + Number(b.dataset.step)); }));
   $('#fCancel').addEventListener('click', () => $('#edit').close());
+  $('#fLatest').addEventListener('click', () => { $('#fRead').value = $('#fLatest').dataset.n; if (statusSel.value === 'plan') statusSel.value = 'reading'; });
   $('#fDelete').addEventListener('click', () => {
     if (!editing) return;
     if ($('#fDelete').dataset.sure !== '1') { $('#fDelete').dataset.sure = '1'; $('#fDelete').textContent = 'Wirklich löschen?'; return; }
@@ -415,21 +434,23 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
   });
 
   // ---------- Ereignisse ----------
-  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ui.tab = b.dataset.tab; render(); scrollTo(0, 0); } });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ui.tab = b.dataset.tab; limit = 40; render(); scrollTo(0, 0); } });
   $('#addBtn').addEventListener('click', () => openEdit(null));
   $('#setBtn').addEventListener('click', openSettings);
   $('#sync').addEventListener('click', pull);
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-act],[data-view],[data-genre],[data-dgenre]');
     if (!t) return;
-    if (t.dataset.view) { ui.view = t.dataset.view; return render(); }
-    if (t.dataset.genre !== undefined && !t.dataset.act) { ui.genre = ui.genre === t.dataset.genre ? '' : t.dataset.genre; return render(); }
+    if (t.dataset.view) { ui.view = t.dataset.view; limit = 40; return render(); }
+    if (t.dataset.genre !== undefined && !t.dataset.act) { ui.genre = ui.genre === t.dataset.genre && !t.classList.contains('all-link') && !t.classList.contains('more-tile') ? '' : t.dataset.genre; limit = 40; render(); if (!t.classList.contains('chip')) scrollTo(0, 0); return; }
     if (t.dataset.dgenre !== undefined && !t.dataset.act) { ui.dgenre = t.dataset.dgenre; return render(); }
     const act = t.dataset.act;
     if (act === 'settings') return openSettings();
     if (act === 'add') return openEdit(null);
+    if (act === 'more') { limit += 40; const r = $('#libResults'); if (r) r.innerHTML = libResults(model()); return; }
     const s = lib.series.find(x => x.uid === t.closest('[data-uid]')?.dataset.uid);
     if (act === 'edit' && s) return openEdit(s);
+    if (act === 'start' && s) { s.status = 'reading'; s.upd = Date.now(); commit(`${titleOf(s)}: Lese ich`); return openEdit(s); }
     if (act === 'inc' && s) { s.read = (s.read || 0) + 1; s.upd = Date.now(); return commit(`${titleOf(s)}: Kapitel ${fmtCh(s.read)} gelesen`); }
     if (act === 'all' && s) { s.read = info(s).latest; s.upd = Date.now(); return commit(`${titleOf(s)}: alles gelesen`); }
     if (act === 'rec-add') {
@@ -439,12 +460,13 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, rea
       return commit(`${r.title} gemerkt. Link zur Leseseite kannst du später ergänzen.`);
     }
   });
+  let qT;
   document.addEventListener('input', e => {
-    if (e.target.id === 'q') { ui.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
+    if (e.target.id === 'q') { ui.q = e.target.value; limit = 40; clearTimeout(qT); qT = setTimeout(() => { ls.set('ui', ui); const r = $('#libResults'); if (r) r.innerHTML = libResults(model()); }, 120); }
   });
   document.addEventListener('change', e => {
-    if (e.target.id === 'sort') { ui.sort = e.target.value; render(); }
-    if (e.target.id === 'status') { ui.status = e.target.value; render(); }
+    if (e.target.id === 'sort') { ui.sort = e.target.value; limit = 40; render(); }
+    if (e.target.id === 'status') { ui.status = e.target.value; limit = 40; render(); }
   });
   // Immer aktuell: beim Zurückkehren in die App und alle 5 Minuten neu laden
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFeed(); });
