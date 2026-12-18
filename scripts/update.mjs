@@ -158,6 +158,17 @@ const ADAPTERS = {
     const date = html.match(new RegExp(`chapter-${best.slug}\\\\?"[^{}]{0,200}?date\\\\?":\\\\?"(\\d{4}-\\d\\d-\\d\\d)`))?.[1] || null;
     return { latest: best.n, date, recent: [[best.n, `${base}/chapter-${best.slug}/`]] };
   },
+  async voyce(url) {
+    const slug = new URL(url).pathname.match(/\/series\/([^/]+)/)?.[1];
+    if (!slug) throw new Error('Voyce-Link ohne Serie');
+    const html = await (await get(`https://www.voyce.me/series/${slug}`)).text();
+    const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+    const sr = m && JSON.parse(m[1]).props?.pageProps?.series;
+    if (!sr) throw new Error('Voyce-Seite hat sich geändert');
+    const n = Number(sr.chapters_count) || null;
+    if (!n) throw new Error('keine Kapitel gefunden');
+    return { title: sr.title, genres: sr.genres, latest: n, date: null, recent: [] };
+  },
   // Asura und MGRead liegen hinter Cloudflare: dafür springt MangaUpdates ein.
 };
 

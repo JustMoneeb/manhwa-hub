@@ -223,3 +223,71 @@ details summary { cursor: pointer; color: var(--muted); font-size: 14px; min-hei
 }
 @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Entdecken: Katalog-Raster */
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 12px; margin-top: 8px; }
+.ctile { display: flex; flex-direction: column; min-width: 0; }
+.ctile .cv { position: relative; display: block; text-decoration: none; color: inherit; }
+.ctile .cover { width: 100%; font-size: 30px; }
+.ctile .badge { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.72); color: #fff; border-radius: 8px; font: 700 11px Inter, sans-serif; padding: 2px 7px; }
+.ctile .t { font-weight: 600; font-size: 14px; line-height: 1.25; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ctile .s { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctile .ca { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+.ctile .ca .btn.primary { flex: 1; min-width: 0; min-height: 40px; padding: 0 8px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-content: center; }
+.ctile .ca .ico { flex: none; width: 40px; min-height: 40px; padding: 0; font-size: 18px; }
+.ctile .ca .ico.on { color: var(--accent); border-color: var(--accent); }
+#toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
+#toast button { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 4px 0; }
+@media (max-width: 720px) {
+  .cgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+  .ctile .ca .btn.primary { font-size: 12px; padding: 0 4px; min-height: 36px; }
+  .ctile .ca .ico { width: 36px; min-height: 36px; }
+  .ctile .t { font-size: 13px; }
+  #dq { grid-column: 1 / -1; }
+}
+
+/* Startseite */
+.home-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 20px; padding: 18px 0 18px; }
+.home-head h1 { font-size: clamp(28px, 6vw, 46px); font-weight: 800; letter-spacing: -.02em; margin: 0; }
+.eyebrow { margin: 0 0 2px; color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+.spots { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--pad) 8px; margin: 0 calc(-1 * var(--pad)); scroll-padding-inline: var(--pad); scrollbar-width: none; overscroll-behavior-x: contain; }
+.spot { position: relative; flex: 0 0 min(760px, 88%); scroll-snap-align: start; border-radius: 20px; overflow: hidden; background: var(--col); color: #fff; min-height: 300px; display: flex; isolation: isolate; }
+.spot-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(18px) saturate(1.3); transform: scale(1.2); opacity: .55; z-index: -2; }
+.spot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(10,10,14,.92) 0%, rgba(10,10,14,.72) 55%, rgba(10,10,14,.35) 100%); z-index: -1; }
+.spot-in { display: flex; gap: 20px; padding: 22px; align-items: center; width: 100%; }
+.spot-cover { width: 150px; aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.45); flex: none; }
+.spot-txt { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.spot-rank { align-self: flex-start; background: var(--accent); color: var(--accent-ink); font: 800 13px Inter, sans-serif; padding: 4px 10px; border-radius: 999px; }
+.spot h2 { margin: 2px 0 0; font: 800 clamp(20px, 3.2vw, 30px)/1.15 var(--head); letter-spacing: -.01em; }
+.spot-meta { font-size: 13px; opacity: .85; }
+.spot p { margin: 2px 0 6px; font-size: 14px; line-height: 1.45; opacity: .9; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.spot-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.spot-acts .btn:not(.primary) { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.25); color: #fff; }
+.rtile { flex: 0 0 132px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; }
+.rtile .cv { position: relative; display: block; text-decoration: none; color: inherit; }
+.rtile .cover { width: 100%; font-size: 30px; }
+.rtile .badge { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.72); color: #fff; border-radius: 8px; font: 700 11px Inter, sans-serif; padding: 2px 7px; }
+.rtile .t { font-weight: 600; font-size: 14px; line-height: 1.25; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rtile .s { font-size: 12px; color: var(--muted); }
+.ranks .rtile { flex-basis: 168px; padding-left: 40px; }
+.rnum { position: absolute; right: 100%; bottom: -6px; margin-right: -14px; font: 900 76px/1 var(--head); color: var(--bg); -webkit-text-stroke: 2px var(--muted); z-index: 1; pointer-events: none; letter-spacing: -.08em; }
+.linkbtn { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.gchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gchip { min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer; }
+.gchip:hover { border-color: var(--accent); color: var(--accent); }
+.home-foot { margin-top: 24px; text-align: center; }
+@media (max-width: 720px) {
+  .home-head { padding: 10px 0 12px; }
+  .home-head h1 { font-size: 26px; }
+  .spot { flex-basis: 90%; min-height: 0; border-radius: 16px; }
+  .spot-in { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-content: start; gap: 4px 14px; padding: 16px; }
+  .spot-txt { display: contents; }
+  .spot-cover { width: 88px; grid-column: 1; grid-row: 1 / 5; align-self: start; }
+  .spot-rank, .spot h2, .spot-meta { grid-column: 2; }
+  .spot-rank { justify-self: start; }
+  .spot h2 { font-size: 21px; }
+  .spot p, .spot-acts { grid-column: 1 / -1; }
+  .spot p { margin-top: 10px; }
+  .rtile { flex-basis: 108px; } .ranks .rtile { flex-basis: 136px; padding-left: 32px; }
+  .rnum { font-size: 60px; margin-right: -12px; }
+}
