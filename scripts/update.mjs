@@ -21,9 +21,13 @@ const DETAIL_TTL = 7 * DAY;
 const REC_TTL = 30 * DAY;
 const REC_FETCH_LIMIT = 12;
 
-const TG_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').replace(/\s+/g, '');
-const TG_CHAT = (process.env.TELEGRAM_CHAT_ID || '').replace(/\s+/g, '');
-const TG_ALLOWED = new Set([(process.env.TELEGRAM_OWNER_ID || '').replace(/\s+/g, ''), TG_CHAT].filter(Boolean));
+// Token aus dem Secret heraussuchen, auch wenn Text wie „HTTP API:“ mitkopiert wurde.
+const TG_RAW = process.env.TELEGRAM_BOT_TOKEN || '';
+const TG_TOKEN = TG_RAW.match(/\d{6,}:[\w-]{30,}/)?.[0] || TG_RAW.replace(/\s+/g, '');
+// Chat-IDs ebenso tolerant: "-100123…" oder "@kanalname"
+const pickId = v => String(v || '').match(/-?\d{5,}|@\w{4,}/)?.[0] || '';
+const TG_CHAT = pickId(process.env.TELEGRAM_CHAT_ID);
+const TG_ALLOWED = new Set([pickId(process.env.TELEGRAM_OWNER_ID), TG_CHAT].filter(Boolean));
 const APP_URL = process.env.APP_URL || '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
