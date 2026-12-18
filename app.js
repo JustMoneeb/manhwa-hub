@@ -53,8 +53,12 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
       } else {
         const f = await fetch('data/feed.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
         if (f) feed = f;
+        // Ohne Verbindung (geteilter Link): eigene, leere Bibliothek auf diesem Gerät.
+        // Von der Bibliothek im Repo werden nur die Einstellungen übernommen, nie die Serien.
         const remote = await fetch('data/library.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
-        if (!lib || (remote && (remote.epoch || 0) !== (lib.epoch || 0))) lib = remote;
+        if (!lib || (remote && !lib.own && (remote.epoch || 0) !== (lib.epoch || 0))) lib = { ...emptyLib(), settings: remote?.settings || emptyLib().settings, epoch: remote?.epoch };
+        else if (remote?.settings) lib.settings = { ...remote.settings, ...lib.settings, asura: remote.settings.asura || lib.settings?.asura };
+        lib.own = true;
       }
       lib ||= emptyLib();
       ls.set('lib', lib); ls.set('feed', feed); ls.set('sha', libSha);
@@ -77,7 +81,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   async function push() {
     if (!connected()) { setSync('lokal gespeichert'); return; }
     setSync('speichert…');
-    const body = () => JSON.stringify({ message: 'App: Bibliothek aktualisiert', content: b64e(JSON.stringify(lib, null, 2) + '\n'), sha: libSha || undefined });
+    const body = () => JSON.stringify({ message: 'App: Bibliothek aktualisiert', content: b64e(JSON.stringify({ ...lib, own: undefined }, null, 2) + '\n'), sha: libSha || undefined });
     try {
       let r;
       try { r = await gh('contents/data/library.json', { method: 'PUT', body: body() }); }

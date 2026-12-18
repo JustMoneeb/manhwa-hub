@@ -1,5 +1,5 @@
 // Netz zuerst (damit die App sich selbst aktualisiert), Cache nur als Rückfall offline.
-const CACHE = 'manhwa-hub-v4';
+const CACHE = 'manhwa-hub-v5';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'lib/core.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
