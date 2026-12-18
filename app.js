@@ -121,10 +121,28 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
 
   // ---------- Hilfen ----------
   // Ausgeschlossene Genres (Standard: Boys Love, Yuri) sofort überall ausblenden, auch vor dem nächsten Check.
+  // Neueste Kapitel für alle (alle 2 Stunden aktualisiert): für Serien, die der 10-Minuten-Check nicht kennt
+  let latest = ls.get('latest', null);
+  const pathKey = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname).replace(/\/+$/, ''); } catch { return null; } };
+  fetch('data/latest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { latest = d; ls.set('latest', d); if (lib) render(); } }).catch(() => {});
+  function localInfo(s) {
+    let l = s.cl?.l ?? null, d = s.cl?.d ?? null;
+    const urls = [...(s.links || []).map(x => x.url), ...(s.asura ? [`https://asurascans.com/comics/${s.asura}`] : [])];
+    for (const u of urls) {
+      const v = latest?.items?.[pathKey(u)];
+      if (v && (l == null || v[0] > l || (v[0] === l && v[1] && (!d || v[1] > d)))) { l = v[0]; d = v[1] || d; }
+    }
+    return { latest: l, latestDate: d, cover: s.cover, title: s.title, genres: s.genres || [] };
+  }
   function view() {
     const ex = excludeSet(lib?.settings);
     const series = {};
     for (const [k, v] of Object.entries(feed.series || {})) series[k] = { ...v, genres: visibleGenres(v.allGenres || v.genres, ex) };
+    for (const s of lib?.series || []) {
+      const f = series[s.uid], li = localInfo(s);
+      if (!f) series[s.uid] = li;
+      else if (li.latest != null && (f.latest == null || li.latest > f.latest)) series[s.uid] = { ...f, latest: li.latest, latestDate: li.latestDate || f.latestDate };
+    }
     const recs = (feed.recs || []).filter(r => !isExcluded(r.allGenres || r.genres, ex)).map(r => ({ ...r, genres: visibleGenres(r.allGenres || r.genres, ex) }));
     return { ...feed, series, recs };
   }
@@ -501,7 +519,9 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
       if (k === 'asura') { asura = asuraSlugFromUrl(v.u); continue; }
       links.push({ url: v.u });
     }
-    const s = { uid: uid(), title: it.t, links, status: 'plan', rating: 0, read: 0, notes: '', added: today(), upd: Date.now(), cover: it.c || undefined };
+    const srcs = Object.values(it.s || {});
+    const cl = { l: Math.max(0, ...srcs.map(x => Number(x.l) || 0)) || null, d: srcs.map(x => x.d || '').sort().pop() || null };
+    const s = { uid: uid(), title: it.t, links, status: 'plan', rating: 0, read: 0, notes: '', added: today(), upd: Date.now(), cover: it.c || undefined, genres: (it.g || []).slice(0, 8), cl };
     if (it.mu) s.muId = it.mu;
     if (asura) s.asura = asura;
     if (!links.length && !asura) { const g = Object.keys(it.s || {})[0]; if (g) s.group = siteName(g); }
@@ -622,7 +642,8 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     $('#sOwner').value = cfg.owner || ''; $('#sRepo').value = cfg.repo || ''; $('#sToken').value = cfg.token || '';
     $('#sGroups').value = (lib.settings?.groups || []).join(', ');
     $('#sExclude').value = (Array.isArray(lib.settings?.exclude) ? lib.settings.exclude : DEFAULT_EXCLUDE).join(', ');
-    $('#sMsg').textContent = ''; $('#sImport').value = '';
+    $('#sMsg').textContent = ''; $('#sMsg2').textContent = ''; $('#sImport').value = '';
+    $('#sGh').open = connected();
     $('#sNewToken').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({
       name: 'manhwa-hub', description: 'Manhwa Hub App', target_name: cfg.owner || '', expires_in: 'none', contents: 'write', actions: 'write',
     });
@@ -659,14 +680,27 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     $('#sMsg').textContent = `${n} Links umgestellt.`;
     if (n) commit();
   });
-  const libText = () => JSON.stringify(lib, null, 2);
+  const libText = () => JSON.stringify({ ...lib, own: undefined, history: recent }, null, 2);
+  function importLib(text) {
+    const x = JSON.parse(text);
+    if (!Array.isArray(x.series)) throw new Error('keine Bibliothek');
+    if (Array.isArray(x.history)) { recent = x.history; ls.set('recent', recent); }
+    delete x.history;
+    lib = { ...emptyLib(), ...x, settings: { ...(lib?.settings || {}), ...(x.settings || {}) }, epoch: lib?.epoch, own: lib?.own };
+  }
+  $('#sFile').addEventListener('change', async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try { importLib(await f.text()); $('#settings').close(); commit(`${lib.series.length} Serien geladen`); }
+    catch { $('#sMsg2').textContent = 'Die Datei ist keine gültige Sicherung.'; }
+    e.target.value = '';
+  });
   $('#sExport').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([libText()], { type: 'application/json' }));
     a.download = `manhwa-hub-${today()}.json`; a.click(); URL.revokeObjectURL(a.href);
   });
   $('#sCopy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(libText()); $('#sMsg').textContent = 'Kopiert.'; } catch { $('#sMsg').textContent = 'Kopieren nicht erlaubt.'; }
+    try { await navigator.clipboard.writeText(libText()); $('#sMsg2').textContent = 'Kopiert. Auf dem anderen Gerät unten einfügen und speichern.'; } catch { $('#sMsg2').textContent = 'Kopieren nicht erlaubt.'; }
   });
   $('#setForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -675,8 +709,8 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     lib.settings = { ...(lib.settings || {}), groups: $('#sGroups').value.split(',').map(x => x.trim()).filter(Boolean), exclude: $('#sExclude').value.split(',').map(x => x.trim()).filter(Boolean) };
     const imp = $('#sImport').value.trim();
     if (imp) {
-      try { const x = JSON.parse(imp); if (!Array.isArray(x.series)) throw 0; lib = { ...emptyLib(), ...x }; }
-      catch { $('#sMsg').textContent = 'Der eingefügte Text ist keine gültige Bibliothek.'; return; }
+      try { importLib(imp); }
+      catch { $('#sMsg2').textContent = 'Der eingefügte Text ist keine gültige Sicherung.'; return; }
     }
     $('#settings').close();
     if (before !== `${cfg.owner}/${cfg.repo}/${cfg.token}` && !imp) { dirty = false; ls.set('dirty', false); pull(); }

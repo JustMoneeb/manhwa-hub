@@ -88,6 +88,22 @@
 <dialog id="settings">
   <form id="setForm" method="dialog">
     <h2>Einstellungen</h2>
+    <h3>Deine Bibliothek</h3>
+    <p class="hint">Deine Bibliothek, Wertungen und dein Verlauf liegen auf diesem Gerät. Sichere sie ab und zu. So bringst du sie auch aufs Handy oder den PC.</p>
+    <div class="btn-row">
+      <button type="button" id="sExport">Sicherung herunterladen</button>
+      <button type="button" id="sCopy">Als Code kopieren</button>
+      <label class="btn filebtn">Sicherung laden<input id="sFile" type="file" accept="application/json,.json" hidden></label>
+    </div>
+    <label>Code einfügen <small>(ersetzt die Bibliothek auf diesem Gerät, dann „Speichern“)</small>
+      <textarea id="sImport" rows="2" placeholder='{"series":[…]}'></textarea>
+    </label>
+    <p id="sMsg2" class="hint" role="status"></p>
+    <label>Genres komplett ausblenden <small>(nie in Bibliothek und Empfehlungen)</small>
+      <input id="sExclude" type="text" autocomplete="off">
+    </label>
+    <details id="sGh">
+      <summary>GitHub-Verbindung <small>(nur für den Besitzer der App)</small></summary>
     <p class="hint">Die App speichert deine Bibliothek in deinem GitHub-Repository. Von dort prüft ein Workflow alle 10 Minuten auf neue Kapitel. Anleitung: README im Repository.</p>
     <div class="row2">
       <label>GitHub-Nutzer<input id="sOwner" type="text" autocomplete="off" autocapitalize="off"></label>
@@ -106,23 +122,13 @@
     <label>Zusätzlich bevorzugte Gruppen bei MangaUpdates <small>(Komma-getrennt, z. B. Asura, Flame)</small>
       <input id="sGroups" type="text" autocomplete="off">
     </label>
-    <label>Genres komplett ausblenden <small>(nie in Bibliothek und Empfehlungen)</small>
-      <input id="sExclude" type="text" autocomplete="off">
-    </label>
     <h3>Seite umgezogen?</h3>
     <div class="row2">
       <label>Alte Domain<input id="sFrom" type="text" placeholder="asuracomic.net" autocomplete="off" autocapitalize="off"></label>
       <label>Neue Domain<input id="sTo" type="text" placeholder="asurascans.com" autocomplete="off" autocapitalize="off"></label>
     </div>
     <div class="btn-row"><button type="button" id="sReplace">In allen Links ersetzen</button></div>
-    <h3>Sicherung</h3>
-    <div class="btn-row">
-      <button type="button" id="sExport">Bibliothek herunterladen</button>
-      <button type="button" id="sCopy">Als Text kopieren</button>
-    </div>
-    <label>Bibliothek einfügen <small>(ersetzt die aktuelle)</small>
-      <textarea id="sImport" rows="2" placeholder='{"series":[…]}'></textarea>
-    </label>
+    </details>
     <div class="dlg-actions">
       <span></span><span></span>
       <button type="button" id="sClose">Schließen</button>

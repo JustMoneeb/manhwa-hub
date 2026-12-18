@@ -326,3 +326,6 @@ html { scroll-behavior: auto; }
   #main.enter, img.cover { animation: none; }
   .btn:active, .chip:active, .gchip:active, .tile:active { transform: none; }
 }
+.filebtn { cursor: pointer; display: inline-flex; align-items: center; }
+#sGh { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+#sGh[open] summary { margin-bottom: 10px; }

@@ -310,6 +310,31 @@ async function buildHome(cat, lib) {
   console.log(`Startseite: ${home.trending.length} angesagt, ${top.length} Top, ${fresh.length} frisch`);
 }
 
+// ---------- Neueste Kapitel für alle (auch ohne eigene Prüfung): klein, alle 2 Stunden ----------
+// Schlüssel = Host + Pfad der Serienseite, Wert = [neuestes Kapitel, Datum]
+const LATEST = new URL('../data/latest.json', import.meta.url);
+export const pathKey = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname).replace(/\/+$/, ''); } catch { return null; } };
+async function buildLatest({ catalog, crawl }) {
+  const old = await readJson(LATEST, { items: {} });
+  const items = old.items || {};
+  const put = (u, l, d) => {
+    const k = pathKey(u); if (!k || l == null) return;
+    const cur = items[k];
+    if (!cur || l > cur[0] || (l === cur[0] && d && (!cur[1] || d > cur[1]))) items[k] = [l, d || cur?.[1] || null];
+  };
+  if (catalog) for (const it of catalog.items) for (const v of Object.values(it.s || {})) if (v.u && v.l) put(v.u, v.l, v.d);
+  if (crawl) {
+    const all = await manhuatopPages('https://manhuatop.org/manhua/', 15);
+    for (const o of all.values()) { const ch = o.latestChapters?.[0]; put('https://manhuatop.org' + o.path, num(ch?.label), day(ch?.updatedAt || o.updatedAt)); }
+    console.log(`Manhuatop: ${all.size} zuletzt aktualisierte Serien gelesen`);
+  }
+  // Manhuatop-Einträge ohne Bewegung seit 60 Tagen entfernen, damit die Datei klein bleibt (die App merkt sich den Stand beim Merken)
+  const cut = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+  for (const [k, v] of Object.entries(items)) if (k.startsWith('manhuatop.org') && (!v[1] || v[1] < cut)) delete items[k];
+  await writeFile(LATEST, JSON.stringify({ updatedAt: new Date().toISOString(), items }) + '\n');
+  console.log(`Neueste Kapitel: ${Object.keys(items).length} Serien`);
+}
+
 async function main() {
   // Rohdaten je Quelle, gepackt: damit gesperrte Quellen (Flame sperrt GitHub) ihre Einträge behalten
   const RAW = new URL('../data/catalog-raw.json.gz', import.meta.url);
@@ -317,6 +342,7 @@ async function main() {
   const lib = await readJson(LIB, { series: [] }), feed = await readJson(FEED, { series: {} });
   const only = process.argv.slice(2).filter(Boolean);
   if (only.length === 1 && only[0] === 'home') return buildHome(await readJson(OUT, { items: [] }), lib);
+  if (only.length === 1 && only[0] === 'fresh') return buildLatest({ crawl: true, catalog: await readJson(OUT, { items: [] }) });
   const sources = {
     anilist: fromAniList, mangaupdates: fromMangaUpdates, manhuatop: () => fromManhuatop(old.raw?.manhuatop), flame: fromFlame, voyce: () => fromVoyce(old.raw?.voyce),
     groups: () => fromGroups(lib, feed),
@@ -352,6 +378,8 @@ async function main() {
   for (const x of items) for (const k of Object.keys(x.s || {})) bySite[k] = (bySite[k] || 0) + 1;
   await writeFile(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), total: items.length, sites: bySite, groups: Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { name: g.name, site: g.site }])), items }) + '\n');
   console.log(`Katalog: ${items.length} Titel. Pro Seite: ${JSON.stringify(bySite)}`);
-  await buildHome(await readJson(OUT, { items: [] }), lib);
+  const fin = await readJson(OUT, { items: [] });
+  await buildLatest({ catalog: fin });
+  await buildHome(fin, lib);
 }
 main().catch(e => { console.error(e); process.exit(1); });
