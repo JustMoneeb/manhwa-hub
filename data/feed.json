@@ -147,7 +147,7 @@
       "latest": 205,
       "latestSrc": "Asura",
       "latestDate": "2026-11-04",
-      "checked": "2026-12-18T18:31:16.086Z",
+      "checked": "2026-12-18T19:29:26.344Z",
       "error": null
     },
     "xukuxswo": {
@@ -210,7 +210,7 @@
       "latest": 73,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:16.540Z",
+      "checked": "2026-12-18T19:29:26.922Z",
       "error": null
     },
     "9064urjr": {
@@ -273,7 +273,7 @@
       "latest": 164,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:16.995Z",
+      "checked": "2026-12-18T19:29:27.228Z",
       "error": null
     },
     "46h53975": {
@@ -338,7 +338,7 @@
       "latest": 54,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:31:17.773Z",
+      "checked": "2026-12-18T19:29:28.019Z",
       "error": null
     },
     "874evbwh": {
@@ -403,7 +403,7 @@
       "latest": 205,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:31:18.631Z",
+      "checked": "2026-12-18T19:29:29.114Z",
       "error": null
     },
     "dbfba8lk": {
@@ -549,7 +549,7 @@
       "latest": 59,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:31:19.524Z",
+      "checked": "2026-12-18T19:29:29.814Z",
       "error": null
     },
     "u60fjsb7": {
@@ -626,7 +626,7 @@
       "latest": 132,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:31:20.216Z",
+      "checked": "2026-12-18T19:29:30.769Z",
       "error": null
     },
     "aeaj788h": {
@@ -701,7 +701,7 @@
       "latest": 121,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:20.971Z",
+      "checked": "2026-12-18T19:29:31.247Z",
       "error": null
     },
     "g3zmz1ww": {
@@ -776,7 +776,7 @@
       "latest": 213,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:31:21.786Z",
+      "checked": "2026-12-18T19:29:32.059Z",
       "error": null
     },
     "al2spwup": {
@@ -835,7 +835,7 @@
       "latest": 150,
       "latestSrc": "Asura",
       "latestDate": "2026-11-07",
-      "checked": "2026-12-18T18:31:22.575Z",
+      "checked": "2026-12-18T19:29:32.825Z",
       "error": null
     },
     "deg638cf": {
@@ -896,7 +896,7 @@
       "latest": 170,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:31:23.373Z",
+      "checked": "2026-12-18T19:29:33.617Z",
       "error": null
     },
     "bs2yy6mw": {
@@ -951,24 +951,25 @@
       "muId": 69078685513,
       "links": [],
       "groups": {
+        "Asura": {
+          "ch": 60,
+          "date": "2026-12-18"
+        },
         "LINE Webtoon": {
           "ch": 36,
           "date": "2026-12-12"
-        },
-        "Asura": {
-          "ch": 59,
-          "date": "2026-12-09"
         },
         "Vortex Scans": {
           "ch": 6,
           "date": "2025-12-03"
         }
       },
-      "latest": 59,
+      "latest": 60,
       "latestSrc": "Asura",
-      "latestDate": "2026-12-09",
-      "checked": "2026-12-18T18:31:24.182Z",
-      "error": null
+      "latestDate": "2026-12-18",
+      "checked": "2026-12-18T19:29:34.464Z",
+      "error": null,
+      "newAt": "2026-12-18T19:29:35.295Z"
     },
     "y062st2j": {
       "title": "Artifact-Devouring Player",
@@ -1030,7 +1031,7 @@
       "latest": 52,
       "latestSrc": "Asura",
       "latestDate": "2026-08-08",
-      "checked": "2026-12-18T18:31:25.057Z",
+      "checked": "2026-12-18T19:29:35.295Z",
       "error": null
     },
     "x57alg3e": {
@@ -1093,7 +1094,7 @@
       "latest": 110,
       "latestSrc": "Asura",
       "latestDate": "2026-11-26",
-      "checked": "2026-12-18T18:31:25.899Z",
+      "checked": "2026-12-18T19:29:36.084Z",
       "error": null
     },
     "88y834mg": {
@@ -1162,7 +1163,7 @@
       "latest": 78,
       "latestSrc": "Asura",
       "latestDate": "2026-12-10",
-      "checked": "2026-12-18T18:31:26.578Z",
+      "checked": "2026-12-18T19:29:36.863Z",
       "error": null
     },
     "bleyg84k": {
@@ -1243,7 +1244,7 @@
       "latest": 21,
       "latestSrc": "Asura",
       "latestDate": "2026-12-09",
-      "checked": "2026-12-18T18:31:27.433Z",
+      "checked": "2026-12-18T19:29:38.005Z",
       "error": null
     },
     "q7qmgebs": {
@@ -1385,7 +1386,7 @@
       "latest": 173,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:31:28.349Z",
+      "checked": "2026-12-18T19:29:38.806Z",
       "error": null
     },
     "p24i73wr": {
@@ -1466,7 +1467,7 @@
       "latest": 80,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:31:29.049Z",
+      "checked": "2026-12-18T19:29:39.709Z",
       "error": null
     },
     "z1jstv3l": {
@@ -1537,7 +1538,7 @@
       "latest": 106,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:31:29.845Z",
+      "checked": "2026-12-18T19:29:40.387Z",
       "error": null
     },
     "5qp1t7aj": {
@@ -1600,7 +1601,7 @@
       "latest": 53,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:31:30.576Z",
+      "checked": "2026-12-18T19:29:40.826Z",
       "error": null
     },
     "olu2cl7o": {
@@ -1665,7 +1666,7 @@
       "latest": 140,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:31:31.442Z",
+      "checked": "2026-12-18T19:29:41.627Z",
       "error": null
     },
     "yec6ejcw": {
@@ -1730,7 +1731,7 @@
       "latest": 196,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:31:32.180Z",
+      "checked": "2026-12-18T19:29:42.853Z",
       "error": null
     },
     "mwr95xuq": {
@@ -1797,7 +1798,7 @@
       "latest": 77,
       "latestSrc": "Asura",
       "latestDate": "2026-09-21",
-      "checked": "2026-12-18T18:31:33.166Z",
+      "checked": "2026-12-18T19:29:43.238Z",
       "error": null
     },
     "kssa9xbz": {
@@ -1862,7 +1863,7 @@
       "latest": 104,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:31:33.816Z",
+      "checked": "2026-12-18T19:29:44.611Z",
       "error": null
     },
     "9iylelex": {
@@ -1931,7 +1932,7 @@
       "latest": 201,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:34.607Z",
+      "checked": "2026-12-18T19:29:44.823Z",
       "error": null
     },
     "3jwnbllm": {
@@ -1996,7 +1997,7 @@
       "latest": 76,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:31:35.381Z",
+      "checked": "2026-12-18T19:29:45.634Z",
       "error": null
     },
     "f0arlw90": {
@@ -2075,7 +2076,7 @@
       "latest": 18,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:36.290Z",
+      "checked": "2026-12-18T19:29:46.759Z",
       "error": null
     },
     "5xkugqad": {
@@ -2158,7 +2159,7 @@
       "latest": 95,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:31:37.029Z",
+      "checked": "2026-12-18T19:29:47.589Z",
       "error": null
     },
     "6kdq7m02": {
@@ -2217,7 +2218,7 @@
       "latest": 73,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:31:37.847Z",
+      "checked": "2026-12-18T19:29:48.680Z",
       "error": null
     },
     "388sxkd6": {
@@ -2290,7 +2291,7 @@
       "latest": 14,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:38.733Z",
+      "checked": "2026-12-18T19:29:49.621Z",
       "error": null
     },
     "a0pccm84": {
@@ -2343,6 +2344,14 @@
       "muId": 65986593444,
       "links": [],
       "groups": {
+        "Genztoons": {
+          "ch": 29,
+          "date": "2026-12-18"
+        },
+        "Hive Scans": {
+          "ch": 28,
+          "date": "2026-12-18"
+        },
         "Diva Scans": {
           "ch": 27,
           "date": "2026-12-11"
@@ -2350,20 +2359,12 @@
         "Asura": {
           "ch": 28,
           "date": "2026-12-11"
-        },
-        "Hive Scans": {
-          "ch": 27,
-          "date": "2026-12-11"
-        },
-        "Genztoons": {
-          "ch": 27,
-          "date": "2026-12-11"
         }
       },
       "latest": 28,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:39.355Z",
+      "checked": "2026-12-18T19:29:49.953Z",
       "error": null
     },
     "vqv2w66p": {
@@ -2422,7 +2423,7 @@
       "latest": 155,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:31:40.172Z",
+      "checked": "2026-12-18T19:29:51.016Z",
       "error": null
     },
     "md116ezd": {
@@ -2485,7 +2486,7 @@
       "latest": 50,
       "latestSrc": "Asura",
       "latestDate": "2026-07-23",
-      "checked": "2026-12-18T18:31:40.968Z",
+      "checked": "2026-12-18T19:29:52.080Z",
       "error": null
     },
     "oggy69qd": {
@@ -2544,7 +2545,7 @@
       "latest": 219,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:31:41.834Z",
+      "checked": "2026-12-18T19:29:52.867Z",
       "error": null
     },
     "1mtd7txb": {
@@ -2609,7 +2610,7 @@
       "latest": 211,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:31:42.557Z",
+      "checked": "2026-12-18T19:29:52.984Z",
       "error": null
     },
     "rzl23asf": {
@@ -2670,7 +2671,7 @@
       "latest": 255,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:31:43.445Z",
+      "checked": "2026-12-18T19:29:54.410Z",
       "error": null
     },
     "5ebcmb7j": {
@@ -2737,7 +2738,7 @@
       "latest": 112,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:44.399Z",
+      "checked": "2026-12-18T19:29:55.300Z",
       "error": null
     },
     "xzijgjul": {
@@ -2802,7 +2803,7 @@
       "latest": 72,
       "latestSrc": "Asura",
       "latestDate": "2026-12-09",
-      "checked": "2026-12-18T18:31:44.957Z",
+      "checked": "2026-12-18T19:29:55.385Z",
       "error": null
     },
     "5i9ut6jr": {
@@ -2871,7 +2872,7 @@
       "latest": 181,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:45.870Z",
+      "checked": "2026-12-18T19:29:56.470Z",
       "error": null
     },
     "bzj6vxnp": {
@@ -2936,7 +2937,7 @@
       "latest": 87,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:31:46.557Z",
+      "checked": "2026-12-18T19:29:56.984Z",
       "error": null
     },
     "8n5ja8h1": {
@@ -3011,7 +3012,7 @@
       "latest": 431,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:31:47.388Z",
+      "checked": "2026-12-18T19:29:57.771Z",
       "error": null
     },
     "xhfq4jjk": {
@@ -3082,7 +3083,7 @@
       "latest": 96,
       "latestSrc": "Asura",
       "latestDate": "2026-12-08",
-      "checked": "2026-12-18T18:31:48.182Z",
+      "checked": "2026-12-18T19:29:58.573Z",
       "error": null
     },
     "87bdnjrn": {
@@ -3157,7 +3158,7 @@
       "latest": 85,
       "latestSrc": "Asura",
       "latestDate": "2026-08-29",
-      "checked": "2026-12-18T18:31:49.064Z",
+      "checked": "2026-12-18T19:29:59.371Z",
       "error": null
     },
     "qbardpdm": {
@@ -3212,19 +3213,19 @@
       "muId": 16569111485,
       "links": [],
       "groups": {
+        "Genztoons": {
+          "ch": 42,
+          "date": "2026-12-18"
+        },
         "Asura": {
           "ch": 42,
           "date": "2026-12-17"
-        },
-        "Genztoons": {
-          "ch": 39,
-          "date": "2026-12-05"
         }
       },
       "latest": 42,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:31:49.785Z",
+      "checked": "2026-12-18T19:30:00.193Z",
       "error": null
     },
     "xdwyk3wp": {
@@ -3283,7 +3284,7 @@
       "latest": 89,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:31:50.608Z",
+      "checked": "2026-12-18T19:30:01.159Z",
       "error": null
     },
     "46j43ejd": {
@@ -3429,7 +3430,7 @@
       "latest": 120,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:51.399Z",
+      "checked": "2026-12-18T19:30:01.997Z",
       "error": null
     },
     "3lnkf2py": {
@@ -3506,7 +3507,7 @@
       "latest": 26,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:31:52.636Z",
+      "checked": "2026-12-18T19:30:02.896Z",
       "error": null
     },
     "0ghvzm5q": {
@@ -3573,7 +3574,7 @@
       "latest": 41,
       "latestSrc": "Asura",
       "latestDate": "2026-11-24",
-      "checked": "2026-12-18T18:31:53.047Z",
+      "checked": "2026-12-18T19:30:03.567Z",
       "error": null
     },
     "paq5rmcv": {
@@ -3666,7 +3667,7 @@
       "latest": 18,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:31:53.819Z",
+      "checked": "2026-12-18T19:30:04.325Z",
       "error": null
     },
     "8fc4ayst": {
@@ -3731,7 +3732,7 @@
       "latest": 492,
       "latestSrc": "Asura",
       "latestDate": "2026-12-10",
-      "checked": "2026-12-18T18:31:54.605Z",
+      "checked": "2026-12-18T19:30:05.008Z",
       "error": null
     },
     "xf879s40": {
@@ -3804,7 +3805,7 @@
       "latest": 24,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:31:55.373Z",
+      "checked": "2026-12-18T19:30:05.789Z",
       "error": null
     },
     "f90ov1of": {
@@ -3865,7 +3866,7 @@
       "latest": 144,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:31:56.288Z",
+      "checked": "2026-12-18T19:30:07.362Z",
       "error": null
     },
     "5yyxd1bs": {
@@ -3926,7 +3927,7 @@
       "latest": 104,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:31:57.038Z",
+      "checked": "2026-12-18T19:30:07.841Z",
       "error": null
     },
     "0mj76tmn": {
@@ -3985,7 +3986,7 @@
       "latest": 145,
       "latestSrc": "Asura",
       "latestDate": "2026-11-24",
-      "checked": "2026-12-18T18:31:57.916Z",
+      "checked": "2026-12-18T19:30:08.290Z",
       "error": null
     },
     "zkqfumk6": {
@@ -4025,7 +4026,7 @@
       "latest": 22,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:31:58.697Z",
+      "checked": "2026-12-18T19:30:09.265Z",
       "error": null
     },
     "u9uw43l8": {
@@ -4092,7 +4093,7 @@
       "latest": 72,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:31:59.353Z",
+      "checked": "2026-12-18T19:30:09.894Z",
       "error": null
     },
     "7c78tcdq": {
@@ -4155,7 +4156,7 @@
       "latest": 216,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:00.621Z",
+      "checked": "2026-12-18T19:30:10.735Z",
       "error": null
     },
     "ydz3svmn": {
@@ -4222,7 +4223,7 @@
       "latest": 377,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:00.964Z",
+      "checked": "2026-12-18T19:30:11.751Z",
       "error": null
     },
     "tngdqrv2": {
@@ -4291,7 +4292,7 @@
       "latest": 32,
       "latestSrc": "Asura",
       "latestDate": "2026-12-10",
-      "checked": "2026-12-18T18:32:01.788Z",
+      "checked": "2026-12-18T19:30:12.722Z",
       "error": null
     },
     "unruewqp": {
@@ -4350,7 +4351,7 @@
       "latest": 50,
       "latestSrc": "Asura",
       "latestDate": "2026-09-20",
-      "checked": "2026-12-18T18:32:02.704Z",
+      "checked": "2026-12-18T19:30:13.684Z",
       "error": null
     },
     "1jjvoxcg": {
@@ -4421,7 +4422,7 @@
       "latest": 32,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:32:03.756Z",
+      "checked": "2026-12-18T19:30:13.943Z",
       "error": null
     },
     "6t5djjma": {
@@ -4490,7 +4491,7 @@
       "latest": 141,
       "latestSrc": "Asura",
       "latestDate": "2026-11-03",
-      "checked": "2026-12-18T18:32:04.229Z",
+      "checked": "2026-12-18T19:30:14.697Z",
       "error": null
     },
     "0nxyg3g4": {
@@ -4559,7 +4560,7 @@
       "latest": 28,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:04.995Z",
+      "checked": "2026-12-18T19:30:15.533Z",
       "error": null
     },
     "7nk3zs8h": {
@@ -4628,7 +4629,7 @@
       "latest": 127,
       "latestSrc": "Asura",
       "latestDate": "2026-09-09",
-      "checked": "2026-12-18T18:32:05.777Z",
+      "checked": "2026-12-18T19:30:16.238Z",
       "error": null
     },
     "a2ooftkb": {
@@ -4697,7 +4698,7 @@
       "latest": 289,
       "latestSrc": "Asura",
       "latestDate": "2026-12-10",
-      "checked": "2026-12-18T18:32:06.838Z",
+      "checked": "2026-12-18T19:30:17.111Z",
       "error": null
     },
     "1c532a69": {
@@ -4758,7 +4759,7 @@
       "latest": 138,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:32:07.453Z",
+      "checked": "2026-12-18T19:30:17.882Z",
       "error": null
     },
     "b1stvl0g": {
@@ -4956,7 +4957,7 @@
       "latest": 161,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:32:08.169Z",
+      "checked": "2026-12-18T19:30:18.890Z",
       "error": null
     },
     "9qh2ouow": {
@@ -5029,7 +5030,7 @@
       "latest": 312,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:08.985Z",
+      "checked": "2026-12-18T19:30:19.435Z",
       "error": null
     },
     "bgscbpbj": {
@@ -5098,7 +5099,7 @@
       "latest": 60,
       "latestSrc": "Asura",
       "latestDate": "2026-06-26",
-      "checked": "2026-12-18T18:32:09.794Z",
+      "checked": "2026-12-18T19:30:20.241Z",
       "error": null
     },
     "k7b5g7uo": {
@@ -5161,7 +5162,7 @@
       "latest": 47,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:32:10.619Z",
+      "checked": "2026-12-18T19:30:21.154Z",
       "error": null
     },
     "q1q3s2w5": {
@@ -5222,7 +5223,7 @@
       "latest": 376,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:11.441Z",
+      "checked": "2026-12-18T19:30:21.999Z",
       "error": null
     },
     "7fja9l54": {
@@ -5293,7 +5294,7 @@
       "latest": 257,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:32:12.171Z",
+      "checked": "2026-12-18T19:30:22.757Z",
       "error": null
     },
     "ckpyx6m8": {
@@ -5354,7 +5355,7 @@
       "latest": 25,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:32:12.970Z",
+      "checked": "2026-12-18T19:30:23.432Z",
       "error": null
     },
     "rtjw4noj": {
@@ -5449,7 +5450,7 @@
       "latest": 639,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:13.778Z",
+      "checked": "2026-12-18T19:30:24.251Z",
       "error": null
     },
     "6xezpqot": {
@@ -5504,20 +5505,21 @@
       "muId": 28433049110,
       "links": [],
       "groups": {
+        "Asura": {
+          "ch": 199,
+          "date": "2026-12-18"
+        },
         "RumiTL": {
           "ch": 199,
           "date": "2026-12-17"
-        },
-        "Asura": {
-          "ch": 198,
-          "date": "2026-12-11"
         }
       },
-      "latest": 198,
+      "latest": 199,
       "latestSrc": "Asura",
-      "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:32:14.632Z",
-      "error": null
+      "latestDate": "2026-12-18",
+      "checked": "2026-12-18T19:30:25.054Z",
+      "error": null,
+      "newAt": "2026-12-18T19:30:25.958Z"
     },
     "kmxl1np7": {
       "title": "Masin",
@@ -5579,7 +5581,7 @@
       "latest": 62,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:15.394Z",
+      "checked": "2026-12-18T19:30:25.958Z",
       "error": null
     },
     "wecnqs5g": {
@@ -5646,7 +5648,7 @@
       "latest": 16,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:16.200Z",
+      "checked": "2026-12-18T19:30:26.809Z",
       "error": null
     },
     "zndg913c": {
@@ -5682,7 +5684,7 @@
       "latest": 27,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:32:17.039Z",
+      "checked": "2026-12-18T19:30:27.435Z",
       "error": null
     },
     "3f34q0if": {
@@ -5749,7 +5751,7 @@
       "latest": 55,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:17.780Z",
+      "checked": "2026-12-18T19:30:28.261Z",
       "error": null
     },
     "tou26thu": {
@@ -5901,7 +5903,7 @@
       "latest": 111,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:18.701Z",
+      "checked": "2026-12-18T19:30:29.084Z",
       "error": null
     },
     "13upab7w": {
@@ -5978,7 +5980,7 @@
       "latest": 104,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:32:19.471Z",
+      "checked": "2026-12-18T19:30:29.873Z",
       "error": null
     },
     "2kl3ptgy": {
@@ -6061,7 +6063,7 @@
       "latest": 18,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:20.178Z",
+      "checked": "2026-12-18T19:30:30.654Z",
       "error": null
     },
     "tmetykl1": {
@@ -6126,7 +6128,7 @@
       "latest": 194,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:20.984Z",
+      "checked": "2026-12-18T19:30:31.461Z",
       "error": null
     },
     "2axk6qsx": {
@@ -6177,20 +6179,21 @@
       "muId": 21549918470,
       "links": [],
       "groups": {
+        "Asura": {
+          "ch": 150,
+          "date": "2026-12-18"
+        },
         "LINE Webtoon": {
           "ch": 135,
           "date": "2026-12-13"
-        },
-        "Asura": {
-          "ch": 149,
-          "date": "2026-12-11"
         }
       },
-      "latest": 149,
+      "latest": 150,
       "latestSrc": "Asura",
-      "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:32:21.785Z",
-      "error": null
+      "latestDate": "2026-12-18",
+      "checked": "2026-12-18T19:30:32.266Z",
+      "error": null,
+      "newAt": "2026-12-18T19:30:33.047Z"
     },
     "khiqpx40": {
       "title": "Myst, Might, Mayhem",
@@ -6333,7 +6336,7 @@
       "latest": 194,
       "latestSrc": "Asura",
       "latestDate": "2026-08-25",
-      "checked": "2026-12-18T18:32:22.573Z",
+      "checked": "2026-12-18T19:30:33.047Z",
       "error": null
     },
     "lha5kcyl": {
@@ -6408,7 +6411,7 @@
       "latest": 343,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:23.421Z",
+      "checked": "2026-12-18T19:30:33.839Z",
       "error": null
     },
     "colillis": {
@@ -6475,7 +6478,7 @@
       "latest": 140,
       "latestSrc": "Asura",
       "latestDate": "2026-07-28",
-      "checked": "2026-12-18T18:32:24.184Z",
+      "checked": "2026-12-18T19:30:34.747Z",
       "error": null
     },
     "flz4lamc": {
@@ -6548,7 +6551,7 @@
       "latest": 229,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:25.018Z",
+      "checked": "2026-12-18T19:30:35.459Z",
       "error": null
     },
     "w1ha1iuu": {
@@ -6623,7 +6626,7 @@
       "latest": 47,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:32:25.915Z",
+      "checked": "2026-12-18T19:30:37.073Z",
       "error": null
     },
     "h84zo0d2": {
@@ -6765,7 +6768,7 @@
       "latest": 51,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:26.930Z",
+      "checked": "2026-12-18T19:30:37.207Z",
       "error": null
     },
     "1x0yuuug": {
@@ -6838,7 +6841,7 @@
       "latest": 352,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:32:27.440Z",
+      "checked": "2026-12-18T19:30:37.995Z",
       "error": null
     },
     "6g24qaor": {
@@ -6913,7 +6916,7 @@
       "latest": 232,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:28.167Z",
+      "checked": "2026-12-18T19:30:39.786Z",
       "error": null
     },
     "tdefmcti": {
@@ -6986,7 +6989,7 @@
       "latest": 16,
       "latestSrc": "Asura",
       "latestDate": "2026-12-09",
-      "checked": "2026-12-18T18:32:29.082Z",
+      "checked": "2026-12-18T19:30:40.652Z",
       "error": null
     },
     "wfd4zpr5": {
@@ -7049,7 +7052,7 @@
       "latest": 55,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:29.757Z",
+      "checked": "2026-12-18T19:30:41.128Z",
       "error": null
     },
     "icrt7lr8": {
@@ -7120,7 +7123,7 @@
       "latest": 274,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:30.596Z",
+      "checked": "2026-12-18T19:30:41.861Z",
       "error": null
     },
     "ui1q71fu": {
@@ -7268,7 +7271,7 @@
       "latest": 65,
       "latestSrc": "Asura",
       "latestDate": "2026-12-10",
-      "checked": "2026-12-18T18:32:31.395Z",
+      "checked": "2026-12-18T19:30:42.376Z",
       "error": null
     },
     "zjcjxm6x": {
@@ -7335,7 +7338,7 @@
       "latest": 241,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:32.231Z",
+      "checked": "2026-12-18T19:30:43.991Z",
       "error": null
     },
     "8naudu6s": {
@@ -7416,7 +7419,7 @@
       "latest": 38,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:32.989Z",
+      "checked": "2026-12-18T19:30:44.155Z",
       "error": null
     },
     "sto3785z": {
@@ -7469,13 +7472,13 @@
       "muId": 48095731462,
       "links": [],
       "groups": {
+        "Hive Scans": {
+          "ch": 131,
+          "date": "2026-12-18"
+        },
         "Asura": {
           "ch": 131,
           "date": "2026-12-15"
-        },
-        "Hive Scans": {
-          "ch": 130,
-          "date": "2026-12-11"
         },
         "Utoon": {
           "ch": 107,
@@ -7489,7 +7492,7 @@
       "latest": 131,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:33.840Z",
+      "checked": "2026-12-18T19:30:45.791Z",
       "error": null
     },
     "cxdes4my": {
@@ -7623,7 +7626,7 @@
       "latest": 73,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:32:34.577Z",
+      "checked": "2026-12-18T19:30:46.698Z",
       "error": null
     },
     "9v1xcbnv": {
@@ -7700,7 +7703,7 @@
       "latest": 151,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:32:35.394Z",
+      "checked": "2026-12-18T19:30:47.110Z",
       "error": null
     },
     "v3pkkfc7": {
@@ -7751,13 +7754,13 @@
       "muId": 45921394693,
       "links": [],
       "groups": {
+        "Hive Scans": {
+          "ch": 61,
+          "date": "2026-12-18"
+        },
         "LINE Webtoon": {
           "ch": 42,
           "date": "2026-12-15"
-        },
-        "Hive Scans": {
-          "ch": 60,
-          "date": "2026-12-12"
         },
         "Asura": {
           "ch": 61,
@@ -7767,7 +7770,7 @@
       "latest": 61,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:32:36.228Z",
+      "checked": "2026-12-18T19:30:47.608Z",
       "error": null
     },
     "k3ea0yd1": {
@@ -7832,7 +7835,7 @@
       "latest": 81,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:32:36.980Z",
+      "checked": "2026-12-18T19:30:48.449Z",
       "error": null
     },
     "u5i1eu63": {
@@ -7901,7 +7904,7 @@
       "latest": 164,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:32:37.784Z",
+      "checked": "2026-12-18T19:30:49.192Z",
       "error": null
     },
     "xhbw0aia": {
@@ -7960,7 +7963,7 @@
       "latest": 77,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:32:38.676Z",
+      "checked": "2026-12-18T19:30:50.591Z",
       "error": null
     },
     "0dr5cmjs": {
@@ -8047,7 +8050,7 @@
       "latest": 52,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:32:39.867Z",
+      "checked": "2026-12-18T19:30:50.901Z",
       "error": null
     },
     "2yfjkhws": {
@@ -8116,7 +8119,7 @@
       "latest": 192,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:40.271Z",
+      "checked": "2026-12-18T19:30:52.191Z",
       "error": null
     },
     "gxpiikoq": {
@@ -8185,7 +8188,7 @@
       "latest": 76,
       "latestSrc": "Asura",
       "latestDate": "2026-11-14",
-      "checked": "2026-12-18T18:32:41.100Z",
+      "checked": "2026-12-18T19:30:52.402Z",
       "error": null
     },
     "h1t6n1xy": {
@@ -8256,7 +8259,7 @@
       "latest": 224,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:32:42.165Z",
+      "checked": "2026-12-18T19:30:53.979Z",
       "error": null
     },
     "gs7ga19i": {
@@ -8319,7 +8322,7 @@
       "latest": 170,
       "latestSrc": "Asura",
       "latestDate": "2026-08-05",
-      "checked": "2026-12-18T18:32:42.574Z",
+      "checked": "2026-12-18T19:30:54.081Z",
       "error": null
     },
     "mew1kffm": {
@@ -8384,7 +8387,7 @@
       "latest": 171,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:32:43.481Z",
+      "checked": "2026-12-18T19:30:55.709Z",
       "error": null
     },
     "g0eqvhe7": {
@@ -8445,7 +8448,7 @@
       "latest": 117,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:32:44.177Z",
+      "checked": "2026-12-18T19:30:56.522Z",
       "error": null
     },
     "bwzkt5c4": {
@@ -8512,7 +8515,7 @@
       "latest": 190,
       "latestSrc": "Asura",
       "latestDate": "2026-11-22",
-      "checked": "2026-12-18T18:32:44.978Z",
+      "checked": "2026-12-18T19:30:56.926Z",
       "error": null
     },
     "ijvx761k": {
@@ -8579,7 +8582,7 @@
       "latest": 40,
       "latestSrc": "Asura",
       "latestDate": "2026-09-04",
-      "checked": "2026-12-18T18:32:45.818Z",
+      "checked": "2026-12-18T19:30:57.512Z",
       "error": null
     },
     "xmiba1hk": {
@@ -8658,7 +8661,7 @@
       "latest": 163,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:46.655Z",
+      "checked": "2026-12-18T19:30:58.502Z",
       "error": null
     },
     "3yixtm34": {
@@ -8812,7 +8815,7 @@
       "latest": 239,
       "latestSrc": "Asura",
       "latestDate": "2026-12-10",
-      "checked": "2026-12-18T18:32:47.421Z",
+      "checked": "2026-12-18T19:30:59.011Z",
       "error": null
     },
     "0hm32k6e": {
@@ -8879,7 +8882,7 @@
       "latest": 119,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:32:48.175Z",
+      "checked": "2026-12-18T19:30:59.796Z",
       "error": null
     },
     "bj86ebv7": {
@@ -9006,7 +9009,7 @@
       "latest": 31,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:32:49.034Z",
+      "checked": "2026-12-18T19:31:00.603Z",
       "error": null
     },
     "ky323pz2": {
@@ -9079,7 +9082,7 @@
       "latest": 119,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:32:49.796Z",
+      "checked": "2026-12-18T19:31:01.536Z",
       "error": null
     },
     "m2n1iuqk": {
@@ -9134,13 +9137,13 @@
       "muId": 74699785023,
       "links": [],
       "groups": {
+        "Genztoons": {
+          "ch": 22,
+          "date": "2026-12-18"
+        },
         "Asura": {
           "ch": 22,
           "date": "2026-12-12"
-        },
-        "Genztoons": {
-          "ch": 21,
-          "date": "2026-12-09"
         },
         "Vortex Scans": {
           "ch": 18,
@@ -9162,7 +9165,7 @@
       "latest": 22,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:32:50.652Z",
+      "checked": "2026-12-18T19:31:02.242Z",
       "error": null
     },
     "o7ty3y5y": {
@@ -9231,7 +9234,7 @@
       "latest": 19,
       "latestSrc": "Asura",
       "latestDate": "2026-12-11",
-      "checked": "2026-12-18T18:32:51.374Z",
+      "checked": "2026-12-18T19:31:03.067Z",
       "error": null
     },
     "c6lhsfjc": {
@@ -9290,7 +9293,7 @@
       "latest": 52,
       "latestSrc": "Asura",
       "latestDate": "2026-08-12",
-      "checked": "2026-12-18T18:32:52.253Z",
+      "checked": "2026-12-18T19:31:03.915Z",
       "error": null
     },
     "elfwz5o8": {
@@ -9353,7 +9356,7 @@
       "latest": 123,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:53.033Z",
+      "checked": "2026-12-18T19:31:04.679Z",
       "error": null
     },
     "22zt2ksd": {
@@ -9420,7 +9423,7 @@
       "latest": 59,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:53.771Z",
+      "checked": "2026-12-18T19:31:05.492Z",
       "error": null
     },
     "np35xmjz": {
@@ -9505,7 +9508,7 @@
       "latest": 24,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:32:54.674Z",
+      "checked": "2026-12-18T19:31:06.345Z",
       "error": null
     },
     "c4q0r9z5": {
@@ -9545,7 +9548,7 @@
       "latest": 10,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:32:55.428Z",
+      "checked": "2026-12-18T19:31:07.091Z",
       "error": null
     },
     "3fpe7c9e": {
@@ -9695,7 +9698,7 @@
       "latest": 174,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:56.168Z",
+      "checked": "2026-12-18T19:31:07.781Z",
       "error": null
     },
     "lltt7wwt": {
@@ -9760,7 +9763,7 @@
       "latest": 73,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:56.977Z",
+      "checked": "2026-12-18T19:31:08.607Z",
       "error": null
     },
     "oesigsrh": {
@@ -9827,7 +9830,7 @@
       "latest": 280,
       "latestSrc": "Asura",
       "latestDate": "2026-11-25",
-      "checked": "2026-12-18T18:32:57.836Z",
+      "checked": "2026-12-18T19:31:09.543Z",
       "error": null
     },
     "402n876e": {
@@ -9896,7 +9899,7 @@
       "latest": 89,
       "latestSrc": "Asura",
       "latestDate": "2026-06-30",
-      "checked": "2026-12-18T18:32:58.617Z",
+      "checked": "2026-12-18T19:31:10.301Z",
       "error": null
     },
     "xu4gm8ai": {
@@ -10042,7 +10045,7 @@
       "latest": 107,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:32:59.375Z",
+      "checked": "2026-12-18T19:31:11.005Z",
       "error": null
     },
     "ylg16xd5": {
@@ -10107,7 +10110,7 @@
       "latest": 30,
       "latestSrc": "Asura",
       "latestDate": "2026-12-09",
-      "checked": "2026-12-18T18:33:00.264Z",
+      "checked": "2026-12-18T19:31:11.809Z",
       "error": null
     },
     "lk4aaoiv": {
@@ -10166,7 +10169,7 @@
       "latest": 101,
       "latestSrc": "Asura",
       "latestDate": "2026-12-16",
-      "checked": "2026-12-18T18:33:01.009Z",
+      "checked": "2026-12-18T19:31:12.646Z",
       "error": null
     },
     "5cxm2nu0": {
@@ -10237,7 +10240,7 @@
       "latest": 121,
       "latestSrc": "Asura",
       "latestDate": "2026-08-24",
-      "checked": "2026-12-18T18:33:01.998Z",
+      "checked": "2026-12-18T19:31:13.498Z",
       "error": null
     },
     "5f9wk4v4": {
@@ -10296,7 +10299,7 @@
       "latest": 287,
       "latestSrc": "Asura",
       "latestDate": "2026-12-14",
-      "checked": "2026-12-18T18:33:02.730Z",
+      "checked": "2026-12-18T19:31:14.242Z",
       "error": null
     },
     "i8128k7c": {
@@ -10367,7 +10370,7 @@
       "latest": 165,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:33:03.409Z",
+      "checked": "2026-12-18T19:31:15.014Z",
       "error": null
     },
     "wgc7ugr9": {
@@ -10430,7 +10433,7 @@
       "latest": 203,
       "latestSrc": "Asura",
       "latestDate": "2026-10-17",
-      "checked": "2026-12-18T18:33:04.245Z",
+      "checked": "2026-12-18T19:31:15.981Z",
       "error": null
     },
     "zn7ufpq7": {
@@ -10499,7 +10502,7 @@
       "latest": 58,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:33:04.974Z",
+      "checked": "2026-12-18T19:31:16.607Z",
       "error": null
     },
     "2yqyndnx": {
@@ -10643,7 +10646,7 @@
       "latest": 48,
       "latestSrc": "Asura",
       "latestDate": "2026-12-12",
-      "checked": "2026-12-18T18:33:05.836Z",
+      "checked": "2026-12-18T19:31:17.489Z",
       "error": null
     },
     "1lkoa0jy": {
@@ -10706,7 +10709,7 @@
       "latest": 100,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:33:06.659Z",
+      "checked": "2026-12-18T19:31:18.265Z",
       "error": null
     },
     "meansukr": {
@@ -10781,7 +10784,7 @@
       "latest": 13,
       "latestSrc": "Asura",
       "latestDate": "2026-09-14",
-      "checked": "2026-12-18T18:33:07.383Z",
+      "checked": "2026-12-18T19:31:19.011Z",
       "error": null
     },
     "00kxkczh": {
@@ -10835,7 +10838,7 @@
       "latest": 30,
       "latestSrc": "Asura",
       "latestDate": "2026-12-15",
-      "checked": "2026-12-18T18:33:08.265Z",
+      "checked": "2026-12-18T19:31:19.864Z",
       "error": null
     },
     "3o8mswg8": {
@@ -10894,7 +10897,7 @@
       "latest": 78,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:33:09.111Z",
+      "checked": "2026-12-18T19:31:20.692Z",
       "error": null
     },
     "i3z1j1je": {
@@ -10938,7 +10941,7 @@
       "latest": 22,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:33:09.863Z",
+      "checked": "2026-12-18T19:31:21.393Z",
       "error": null
     },
     "ow5xl0kl": {
@@ -11001,7 +11004,7 @@
       "latest": 115,
       "latestSrc": "Asura",
       "latestDate": "2026-12-13",
-      "checked": "2026-12-18T18:33:10.680Z",
+      "checked": "2026-12-18T19:31:22.203Z",
       "error": null
     },
     "o06wj9ib": {
@@ -11064,7 +11067,7 @@
       "latest": 86,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:33:11.491Z",
+      "checked": "2026-12-18T19:31:23.100Z",
       "error": null
     },
     "7rz4vtnz": {
@@ -11143,7 +11146,7 @@
       "latest": 137,
       "latestSrc": "Asura",
       "latestDate": "2026-12-17",
-      "checked": "2026-12-18T18:33:12.192Z",
+      "checked": "2026-12-18T19:31:24.044Z",
       "error": null
     },
     "hes35uc5": {
@@ -22093,5 +22096,5 @@
     ],
     "indexHash": -753368260
   },
-  "updatedAt": "2026-12-18T19:19:26.059Z"
+  "updatedAt": "2026-12-18T19:31:24.617Z"
 }
