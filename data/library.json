@@ -1,7 +1,17 @@
 {
   "version": 1,
   "settings": {
-    "groups": []
+    "groups": [],
+    "exclude": [
+      "Shounen Ai",
+      "Yaoi",
+      "Boys Love",
+      "BL",
+      "Shoujo Ai",
+      "Yuri",
+      "Girls Love",
+      "GL"
+    ]
   },
   "series": []
 }
