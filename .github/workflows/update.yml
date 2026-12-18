@@ -19,14 +19,14 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: kapitel-check
-  cancel-in-progress: false
+  actions: write   # damit sich der Check selbst alle 10 Minuten neu starten kann
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    concurrency:
+      group: kapitel-check
+      cancel-in-progress: false
     timeout-minutes: 45
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -34,8 +34,8 @@ jobs:
       TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
       APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -69,3 +69,24 @@ jobs:
             sleep $((i * 3))
           done
           exit 1
+
+  # GitHubs Zeitplan startet oft nur alle 30–60 Minuten. Deshalb plant jeder Lauf nach
+  # 10 Minuten selbst den nächsten. Der Wecker läuft getrennt vom Check, damit Änderungen aus
+  # der App sofort geprüft werden. Ein neuer Wecker ersetzt den alten, es gibt also nur eine Kette.
+  next:
+    needs: check
+    if: ${{ always() && !inputs.test_telegram }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: kapitel-wecker
+      cancel-in-progress: true
+    steps:
+      - name: Nächsten Check in 10 Minuten starten
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STARTED: ${{ github.run_started_at }}
+        run: |
+          wait=$(( 600 - ($(date +%s) - $(date -d "$STARTED" +%s)) ))
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          gh workflow run update.yml --ref main -R "$GITHUB_REPOSITORY"
