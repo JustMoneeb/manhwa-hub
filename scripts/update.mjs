@@ -243,6 +243,7 @@ async function run() {
   const age = s => { const c = feed.series[s.uid]?.checked; return c ? (Date.now() - Date.parse(c)) / 60000 : Infinity; };
   const order = [...lib.series].sort((a, b) => (b.status === 'reading') - (a.status === 'reading') || age(b) - age(a));
   let checked = 0, skipped = 0;
+  const blockedSites = new Set();
   for (const s of order) {
     keep.add(s.uid);
     const prev = feed.series[s.uid] || {};
@@ -259,8 +260,14 @@ async function run() {
     for (const l of s.links || []) {
       const site = siteOf(l.url);
       const r = { url: l.url, site: site.id, name: site.name };
-      if (ADAPTERS[site.id]) {
-        try { Object.assign(r, await ADAPTERS[site.id](l.url)); } catch (e) { r.error = e.message; errors.push(`${site.name}: ${e.message}`); }
+      if (ADAPTERS[site.id] && !blockedSites.has(site.id)) {
+        try { Object.assign(r, await ADAPTERS[site.id](l.url)); } catch (e) {
+          // Seite sperrt diesen Server (z. B. Flame bei GitHub): für den Rest des Laufs überspringen, MangaUpdates springt ein.
+          if (/ 40[13]$/.test(e.message)) blockedSites.add(site.id);
+          else { r.error = e.message; errors.push(`${site.name}: ${e.message}`); }
+          const old = (prev.links || []).find(x => x.url === l.url);
+          if (old?.recent) r.recent = old.recent;
+        }
       }
       cur.links.push(r);
     }
@@ -318,6 +325,7 @@ async function run() {
   await writeJson(FEED, feed);
   try { await syncTelegram(lib, feed, outbox); } catch (e) { console.warn('Telegram:', e.message); }
   await writeJson(FEED, feed);
+  if (blockedSites.size) console.log(`Gesperrt für diesen Server: ${[...blockedSites].join(', ')} – dort zählt MangaUpdates.`);
   console.log(`\n${checked} von ${lib.series.length} Serien geprüft (${skipped} noch nicht fällig), ${outbox.posts.length} Benachrichtigungen, ${feed.recs.length} Empfehlungen.`);
 }
 
