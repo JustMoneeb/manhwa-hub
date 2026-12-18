@@ -128,8 +128,9 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   function localInfo(s) {
     let l = s.cl?.l ?? null, d = s.cl?.d ?? null;
     const urls = [...(s.links || []).map(x => x.url), ...(s.asura ? [`https://asurascans.com/comics/${s.asura}`] : [])];
-    for (const u of urls) {
-      const v = latest?.items?.[pathKey(u)];
+    const keys = [...urls.map(pathKey), s.muId ? 'mu:' + (muIdFrom(s.muId) || s.muId) : null, s.title ? 't:' + norm(s.title) : null];
+    for (const k of keys) {
+      const v = k && latest?.items?.[k];
       if (v && (l == null || v[0] > l || (v[0] === l && v[1] && (!d || v[1] > d)))) { l = v[0]; d = v[1] || d; }
     }
     return { latest: l, latestDate: d, cover: s.cover, title: s.title, genres: s.genres || [] };

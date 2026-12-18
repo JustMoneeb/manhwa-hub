@@ -324,13 +324,42 @@ async function buildLatest({ catalog, crawl }) {
   };
   if (catalog) for (const it of catalog.items) for (const v of Object.values(it.s || {})) if (v.u && v.l) put(v.u, v.l, v.d);
   if (crawl) {
-    const all = await manhuatopPages('https://manhuatop.org/manhua/', 15);
-    for (const o of all.values()) { const ch = o.latestChapters?.[0]; put('https://manhuatop.org' + o.path, num(ch?.label), day(ch?.updatedAt || o.updatedAt)); }
-    console.log(`Manhuatop: ${all.size} zuletzt aktualisierte Serien gelesen`);
+    // MangaUpdates: alle Veröffentlichungen der letzten Tage, von allen Gruppen (auch Asura). Von GitHub aus erreichbar.
+    // nur Serien aus dem Katalog (keine Mangas), damit die Datei klein bleibt
+    const catMu = new Set((catalog?.items || []).map(it => it.mu).filter(Boolean));
+    const catT = new Set((catalog?.items || []).map(it => key(it.t)));
+    let n = 0;
+    for (let page = 1; page <= 5; page++) {
+      let d;
+      try { d = await get(`https://api.mangaupdates.com/v1/releases/days?page=${page}&perpage=100&include_metadata=true`, 'json'); }
+      catch (e) { console.warn(`  MangaUpdates-Releases: ${e.message}`); break; }
+      const res = d.results || [];
+      for (const { record: r, metadata: m } of res) {
+        const sid = m?.series?.series_id; if (!sid) continue;
+        const tkey0 = key(m.series.title || '');
+        if (!catMu.has(String(sid)) && !catT.has(tkey0)) continue;
+        const chs = String(r.chapter || '').match(/\d+(?:\.\d+)?/g); if (!chs) continue;
+        const l = Math.max(...chs.map(Number));
+        const k = 'mu:' + sid, cur = items[k];
+        if (!cur || l > cur[0]) items[k] = [l, r.release_date || null];
+        const tk = 't:' + key(m.series.title);
+        if (m.series.title && (!items[tk] || l > items[tk][0])) items[tk] = [l, r.release_date || null];
+        n++;
+      }
+      if (res.length < 100) break;
+      await sleep(700);
+    }
+    console.log(`MangaUpdates: ${n} Veröffentlichungen gelesen`);
+    // Manhuatop sperrt GitHub-Server; lokal klappt es, dann nehmen wir es mit
+    try {
+      const all = await manhuatopPages('https://manhuatop.org/manhua/', 15);
+      for (const o of all.values()) { const ch = o.latestChapters?.[0]; put('https://manhuatop.org' + o.path, num(ch?.label), day(ch?.updatedAt || o.updatedAt)); }
+      console.log(`Manhuatop: ${all.size} zuletzt aktualisierte Serien gelesen`);
+    } catch (e) { console.warn(`Manhuatop übersprungen: ${e.message}`); }
   }
   // Manhuatop-Einträge ohne Bewegung seit 60 Tagen entfernen, damit die Datei klein bleibt (die App merkt sich den Stand beim Merken)
   const cut = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-  for (const [k, v] of Object.entries(items)) if (k.startsWith('manhuatop.org') && (!v[1] || v[1] < cut)) delete items[k];
+  for (const [k, v] of Object.entries(items)) if ((k.startsWith('manhuatop.org') || k.startsWith('mu:') || k.startsWith('t:')) && (!v[1] || v[1] < cut)) delete items[k];
   await writeFile(LATEST, JSON.stringify({ updatedAt: new Date().toISOString(), items }) + '\n');
   console.log(`Neueste Kapitel: ${Object.keys(items).length} Serien`);
 }
