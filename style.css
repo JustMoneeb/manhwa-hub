@@ -87,6 +87,8 @@ textarea { resize: vertical; }
 .acts .ico { width: 44px; padding: 0; flex: none; }
 .ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .acts .ico circle { fill: currentColor; stroke: none; }
+.opened { color: var(--accent); font-size: 13px; font-weight: 600; margin: -2px 0 2px; }
+.recent-row .tile { flex-basis: 104px; } .recent-row .tile .cover { width: 104px; }
 .count { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
 .btn.more { display: flex; width: 100%; margin-top: 12px; min-height: 48px; }
 .mini { justify-self: start; margin-top: 2px; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px dashed var(--line); background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -113,7 +115,7 @@ button.danger { color: var(--accent); background: none; }
 .tile .cover { width: 132px; font-size: 30px; position: relative; }
 .tile .t { font-weight: 600; font-size: 14px; line-height: 1.25; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tile .s { font-size: 12px; color: var(--muted); }
-.tile { -webkit-tap-highlight-color: transparent; align-self: flex-start; display: flex; flex-direction: column; }
+.tile { text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; align-self: flex-start; display: flex; flex-direction: column; }
 .tile .badge { position: absolute; left: 6px; top: 6px; background: var(--accent); color: var(--accent-ink); border-radius: 8px; font: 700 12px Inter, sans-serif; padding: 2px 7px; }
 
 .section-title { font-size: 20px; margin: 26px 0 10px; }
@@ -165,12 +167,12 @@ details summary { cursor: pointer; color: var(--muted); font-size: 14px; min-hei
   .top { padding: calc(8px + env(safe-area-inset-top)) var(--pad) 8px; gap: 6px; }
   .tabs {
     position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 6;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
     padding: 4px max(4px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border-top: 1px solid var(--line); overflow: visible;
   }
-  .tabs button { position: relative; min-height: 54px; padding: 4px 0; border-radius: 12px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  .tabs button { position: relative; min-height: 54px; padding: 4px 0; border-radius: 12px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
   .tabs button[aria-current=page] { background: none; color: var(--accent); }
   .tabs button[aria-current=page] svg { stroke-width: 2.4; }
   .tabs svg { display: block; }

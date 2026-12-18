@@ -121,6 +121,13 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     return { ...feed, series, recs };
   }
   let shown = { series: {}, recs: [] };
+  // Zuletzt angeklickt: wird beim Tippen auf „Jetzt lesen“ gemerkt (auf diesem Gerät)
+  let recent = ls.get('recent', []);
+  function noteOpen(uid, ch) {
+    recent = [{ uid, t: Date.now(), ch: ch === '' ? null : Number(ch) }, ...recent.filter(r => r.uid !== uid)].slice(0, 60);
+    ls.set('recent', recent);
+  }
+  const recentList = () => recent.map(r => ({ r, s: lib.series.find(x => x.uid === r.uid) })).filter(x => x.s);
   const info = s => shown.series?.[s.uid] || {};
   const titleOf = s => s.title || info(s).title || titleFromUrl(s.links?.[0]?.url) || 'Unbenannt';
   const unreadOf = s => { const l = info(s).latest; return l != null ? Math.max(0, l - (s.read || 0)) : 0; };
@@ -151,10 +158,10 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     $('#newCount').textContent = n || '';
     $('#banner').innerHTML = connected() ? '' : `<div class="banner"><span>Noch nicht mit GitHub verbunden: Änderungen bleiben auf diesem Gerät, und es laufen keine Kapitel-Checks.</span><button type="button" data-act="settings">Verbinden</button></div>`;
     const m = model();
-    $('#main').innerHTML = ({ updates: vUpdates, library: vLibrary, discover: vDiscover, taste: vTaste })[ui.tab](m);
+    $('#main').innerHTML = ({ updates: vUpdates, recent: vRecent, library: vLibrary, discover: vDiscover, taste: vTaste })[ui.tab](m);
   }
 
-  function cardHtml(s, m) {
+  function cardHtml(s, m, extra = '') {
     const i = info(s), t = titleOf(s), un = unreadOf(s), read = s.read || 0, follow = FOLLOW.has(s.status);
     const pct = i.latest ? Math.min(100, (read / i.latest) * 100) : 0;
     const sites = [...new Set((s.links || []).map(l => siteOf(l.url).name))].join(', ');
@@ -169,7 +176,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
       <div class="cv" data-act="edit">${cover(i.cover, t)}</div>
       <div class="body">
         <span class="score${s.rating ? ' mine' : ''}" title="${s.rating ? 'Deine Wertung' : 'Vorhersage nach deinem Geschmack'}">${s.rating ? '★ ' + s.rating : '≈ ' + sc}</span>
-        <h3 data-act="edit">${esc(t)}</h3>
+        <h3 data-act="edit">${esc(t)}</h3>${extra}
         <div class="meta">${esc([STATUS[s.status], i.type, sites].filter(Boolean).join(' · '))}</div>
         <div class="tags">${(i.genres || []).slice(0, 4).map(g => `<span>${esc(g)}</span>`).join('')}</div>
         ${prog}
@@ -177,8 +184,8 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
         ${i.error && i.latest == null ? `<div class="err-line">${esc(i.error)}</div>` : ''}
       </div>
       <div class="acts">
-        ${sl ? `<a class="btn primary grow" href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} suchen</a>`
-          : next ? `<a class="btn primary grow" href="${esc(next)}" target="_blank" rel="noopener">${label}</a>` : '<span class="grow"></span>'}
+        ${sl ? `<a class="btn primary grow" href="${esc(sl.url)}" target="_blank" rel="noopener" data-open="">Auf ${esc(sl.name)} suchen</a>`
+          : next ? `<a class="btn primary grow" href="${esc(next)}" target="_blank" rel="noopener" data-open="${un > 0 ? read + 1 : (i.latest ?? read + 1)}">${label}</a>` : '<span class="grow"></span>'}
         ${s.status === 'plan' ? `<button type="button" data-act="start" title="Auf „Lese ich“ stellen, dann gibt es Benachrichtigungen">Lese ich</button>` : ''}
         ${un > 0 && follow ? `<button type="button" data-act="inc" title="Ein Kapitel gelesen">+1</button><button type="button" class="ico" data-act="all" title="Alles gelesen" aria-label="Alles gelesen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.5l4.5 4.5L15 8.5M10.5 16.5l.5.5L22 6"/></svg></button>` : ''}
         <button type="button" class="ico" data-act="edit" title="Bearbeiten${sl ? ' und Link speichern' : ''}" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
@@ -192,8 +199,12 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     const un = act.filter(s => unreadOf(s) > 0).sort((a, b) => String(info(b).latestDate || '').localeCompare(String(info(a).latestDate || '')) || unreadOf(a) - unreadOf(b));
     const total = un.reduce((a, s) => a + unreadOf(s), 0);
     const upToDate = act.filter(s => unreadOf(s) === 0);
+    const rl = recentList().slice(0, 12);
+    const shelf = rl.length ? `<section class="genre-row recent-row"><header><h2>Zuletzt angeklickt</h2><button type="button" class="all-link" data-tab-go="recent">Alle</button></header>
+      <div class="shelf">${rl.map(({ r, s }) => recentTile(s, r)).join('')}</div></section>` : '';
     return `<section class="hero"><h1>${un.length ? `${fmtCh(total)} neue Kapitel` : 'Alles gelesen'}</h1><p>${un.length ? `in ${un.length} Serien` : 'Nichts verpasst'} · ${stamp()}</p></section>
-      ${un.length ? `<div class="list">${un.map(s => cardHtml(s, m)).join('')}</div>` : ''}
+      ${shelf}
+      ${un.length ? `${rl.length ? '<h2 class="section-title">Neue Kapitel</h2>' : ''}<div class="list">${un.map(s => cardHtml(s, m)).join('')}</div>` : ''}
       ${upToDate.length ? `<h2 class="section-title">Auf dem neuesten Stand</h2><div class="compact">${upToDate.map(s => `<button type="button" data-uid="${esc(s.uid)}" data-act="edit"><span>${esc(titleOf(s))}</span><span>Kap. ${fmtCh(info(s).latest ?? s.read)}${info(s).latestDate ? ' · ' + dateDe(info(s).latestDate) : ''}</span></button>`).join('')}</div>` : ''}`;
   }
 
@@ -245,11 +256,31 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
       <div class="shelf">${items.slice(0, SHELF_MAX).map(s => tile(s, m)).join('')}${items.length > SHELF_MAX && g.genre !== 'Noch ohne Genre' ? `<button type="button" class="tile more-tile" data-genre="${esc(g.genre)}"><span class="cover">+${items.length - SHELF_MAX}</span><span class="t">Alle ${esc(g.genre)}</span></button>` : ''}</div></section>`).join('');
   }
 
-  function tile(s, m) {
+  function tile(s, m, sub) {
     const i = info(s), t = titleOf(s), un = unreadOf(s);
     return `<button type="button" class="tile" data-uid="${esc(s.uid)}" data-act="edit">
       <div style="position:relative">${cover(i.cover, t)}${un > 0 && FOLLOW.has(s.status) ? `<span class="badge">+${fmtCh(un)}</span>` : ''}</div>
-      <div class="t">${esc(t)}</div><div class="s">${s.rating ? '★ ' + s.rating : '≈ ' + scoreOf(s, m)} · Kap. ${fmtCh(s.read || 0)}/${fmtCh(i.latest)}</div></button>`;
+      <div class="t">${esc(t)}</div><div class="s">${sub ? esc(sub) : `${s.rating ? '★ ' + s.rating : '≈ ' + scoreOf(s, m)} · Kap. ${fmtCh(s.read || 0)}/${fmtCh(i.latest)}`}</div></button>`;
+  }
+
+  // Kachel „Zuletzt angeklickt“: Tippen öffnet direkt das nächste Kapitel
+  function recentTile(s, r) {
+    const i = info(s), t = titleOf(s), read = s.read || 0, un = unreadOf(s);
+    const sl = (s.links || []).length || asuraLink(s) ? null : searchLink(s, i);
+    const ch = un > 0 ? read + 1 : (i.latest ?? read + 1);
+    const url = sl ? sl.url : readUrl(s, i, ch);
+    if (!url) return tile(s, null, '');
+    return `<a class="tile" data-uid="${esc(s.uid)}" data-open="${sl ? '' : ch}" href="${esc(url)}" target="_blank" rel="noopener">
+      <div style="position:relative">${cover(i.cover, t)}${un > 0 && FOLLOW.has(s.status) ? `<span class="badge">+${fmtCh(un)}</span>` : ''}</div>
+      <div class="t">${esc(t)}</div><div class="s">${sl ? 'Suchen' : '▶ Kap. ' + fmtCh(ch)} · ${esc(ago(new Date(r.t).toISOString()).replace('vor ', ''))}</div></a>`;
+  }
+
+  function vRecent(m) {
+    const rl = recentList();
+    if (!rl.length) return `<section class="hero"><h1>Zuletzt angeklickt</h1></section><p class="empty">Noch nichts geöffnet. Sobald du bei einer Serie auf „Jetzt lesen“ tippst, erscheint sie hier, die neueste oben.</p>`;
+    return `<section class="hero"><h1>Zuletzt angeklickt</h1><p>${rl.length} Serien · auf diesem Gerät</p></section>
+      <div class="list">${rl.map(({ r, s }) => cardHtml(s, m, `<div class="opened">Geöffnet ${esc(ago(new Date(r.t).toISOString()))}${r.ch != null ? ' · Kapitel ' + fmtCh(r.ch) : ''}</div>`)).join('')}</div>
+      <p style="text-align:center;margin-top:16px"><button type="button" class="btn" data-act="clear-recent">Verlauf leeren</button></p>`;
   }
 
   function vDiscover(m) {
@@ -451,6 +482,10 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   $('#setBtn').addEventListener('click', openSettings);
   $('#sync').addEventListener('click', pull);
   document.addEventListener('click', e => {
+    const op = e.target.closest('a[data-open]');
+    if (op) { const u = op.closest('[data-uid]')?.dataset.uid; if (u) { noteOpen(u, op.dataset.open); if (ui.tab === 'recent' || ui.tab === 'updates') setTimeout(render, 300); } return; }
+    const go = e.target.closest('[data-tab-go]');
+    if (go) { ui.tab = go.dataset.tabGo; render(); scrollTo(0, 0); return; }
     const t = e.target.closest('[data-act],[data-view],[data-genre],[data-dgenre]');
     if (!t) return;
     if (t.dataset.view) { ui.view = t.dataset.view; limit = 40; return render(); }
@@ -459,6 +494,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     const act = t.dataset.act;
     if (act === 'settings') return openSettings();
     if (act === 'add') return openEdit(null);
+    if (act === 'clear-recent') { recent = []; ls.set('recent', recent); return render(); }
     if (act === 'more') { limit += 40; const r = $('#libResults'); if (r) r.innerHTML = libResults(model()); return; }
     const s = lib.series.find(x => x.uid === t.closest('[data-uid]')?.dataset.uid);
     if (act === 'edit' && s) return openEdit(s);
