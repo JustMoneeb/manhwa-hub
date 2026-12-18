@@ -21,9 +21,9 @@ const DETAIL_TTL = 7 * DAY;
 const REC_TTL = 30 * DAY;
 const REC_FETCH_LIMIT = 12;
 
-const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
-const TG_CHAT = process.env.TELEGRAM_CHAT_ID || '';
-const TG_ALLOWED = new Set([process.env.TELEGRAM_OWNER_ID, TG_CHAT].filter(Boolean).map(String));
+const TG_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').replace(/\s+/g, '');
+const TG_CHAT = (process.env.TELEGRAM_CHAT_ID || '').replace(/\s+/g, '');
+const TG_ALLOWED = new Set([(process.env.TELEGRAM_OWNER_ID || '').replace(/\s+/g, ''), TG_CHAT].filter(Boolean));
 const APP_URL = process.env.APP_URL || '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -174,6 +174,7 @@ function seriesTitle(s, info) { return s.title || info?.title || titleFromUrl(s.
 async function handleBot(lib, feed, replies) {
   if (!TG_TOKEN) return false;
   let changed = false;
+  if (!/^\d+:[\w-]{30,}$/.test(TG_TOKEN)) console.warn('TELEGRAM_BOT_TOKEN sieht nicht wie ein Bot-Token aus (erwartet: Zahlen:Buchstaben, ca. 46 Zeichen). Länge jetzt: ' + TG_TOKEN.length);
   const updates = await tg('getUpdates', { offset: (feed.tg?.offset || 0) + 1, timeout: 0, allowed_updates: ['message', 'channel_post', 'callback_query'] }).catch(e => { console.warn(e.message); return []; });
   for (const u of updates) {
     feed.tg = { ...(feed.tg || {}), offset: u.update_id };
