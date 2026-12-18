@@ -1,4 +1,4 @@
-import { STATUS, ACTIVE, FOLLOW, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteModel, predict, norm, DEFAULT_EXCLUDE, excludeSet, isExcluded, visibleGenres } from './lib/core.js';
+import { STATUS, ACTIVE, FOLLOW, searchLink, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteModel, predict, norm, DEFAULT_EXCLUDE, excludeSet, isExcluded, visibleGenres } from './lib/core.js';
 
 {
   const $ = s => document.querySelector(s);
@@ -159,6 +159,7 @@ import { STATUS, ACTIVE, FOLLOW, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh,
     const sites = [...new Set((s.links || []).map(l => siteOf(l.url).name))].join(', ');
     const next = readUrl(s, i, un > 0 ? read + 1 : (i.latest ?? read + 1));
     const sc = scoreOf(s, m);
+    const sl = (s.links || []).length ? null : searchLink(s, i);
     return `<article class="card${un > 0 && FOLLOW.has(s.status) ? ' unread' : ''}" data-uid="${esc(s.uid)}">
       ${cover(i.cover, t)}
       <div>
@@ -170,7 +171,8 @@ import { STATUS, ACTIVE, FOLLOW, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh,
         ${i.latest != null ? `<div class="meta">Neuestes: ${fmtCh(i.latest)}${i.latestSrc ? ' bei ' + esc(i.latestSrc) : ''}${i.latestDate ? ', ' + dateDe(i.latestDate) : ''}</div>` : i.checked ? '' : '<div class="meta">Wird beim nächsten Check erkannt</div>'}
         ${i.error && i.latest == null ? `<div class="err-line">${esc(i.error)}</div>` : ''}
         <div class="acts" style="margin-top:8px">
-          ${next ? `<a class="btn primary" href="${esc(next)}" target="_blank" rel="noopener">${un > 0 ? 'Weiter ab ' + fmtCh(read + 1) : 'Öffnen'}</a>` : ''}
+          ${sl ? `<a class="btn primary" href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} lesen</a><button type="button" data-act="edit">Link speichern</button>`
+            : next ? `<a class="btn primary" href="${esc(next)}" target="_blank" rel="noopener">${un > 0 ? 'Weiter ab ' + fmtCh(read + 1) : 'Öffnen'}</a>` : ''}
           ${un > 0 ? `<button type="button" data-act="inc">+1</button><button type="button" data-act="all">Alles gelesen</button>` : ''}
           <button type="button" data-act="edit">Bearbeiten</button>
         </div>
@@ -308,6 +310,11 @@ import { STATUS, ACTIVE, FOLLOW, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh,
   function detect() {
     const ls_ = linksFromField();
     const i = editing ? info(editing) : {};
+    const sl = editing && !ls_.length ? searchLink(editing, i) : null;
+    if (sl) {
+      $('#fDetected').innerHTML = `Noch kein direkter Link. <a href="${esc(sl.url)}" target="_blank" rel="noopener">Auf ${esc(sl.name)} suchen</a>, die Serie öffnen, die Adresse kopieren und oben einfügen. Dann springt „Weiterlesen“ direkt ins richtige Kapitel.`;
+      return;
+    }
     $('#fDetected').textContent = ls_.length
       ? ls_.map(u => siteOf(u).name).join(', ') + (i.latest != null ? ` · neuestes Kapitel ${fmtCh(i.latest)}` : '') + (!editing && titleFromUrl(ls_[0]) ? ` · erkannt: „${titleFromUrl(ls_[0])}“` : '')
       : 'Tipp: Für Asura und MGRead kommen die Kapitel über MangaUpdates, für Flame und Manhuatop direkt von der Seite.';

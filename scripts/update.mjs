@@ -8,7 +8,7 @@
 
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import {
-  ACTIVE, FOLLOW, siteOf, parseChapter, titleFromUrl, norm, muIdFrom, readUrl, fmtCh,
+  ACTIVE, FOLLOW, searchLink, siteOf, parseChapter, titleFromUrl, norm, muIdFrom, readUrl, fmtCh,
   tasteModel, predict, excludeSet, isExcluded, visibleGenres,
 } from '../lib/core.js';
 
@@ -401,7 +401,9 @@ function card(s, info, model) {
   const kb = [];
   const next = read + 1;
   const go = unread > 0 ? readUrl(s, info, next) : readUrl(s, info, info.latest ?? next);
-  if (okUrl(go)) kb.push([{ text: unread > 0 ? `Weiterlesen ab Kapitel ${fmtCh(next)}` : 'Neuestes Kapitel öffnen', url: go }]);
+  const direct = (s.links || []).length > 0;
+  const sl = direct ? null : searchLink(s, info);
+  if (okUrl(go)) kb.push([{ text: sl ? `Auf ${sl.name} lesen` : unread > 0 ? `Weiterlesen ab Kapitel ${fmtCh(next)}` : 'Neuestes Kapitel öffnen', url: go }]);
   const sites = (s.links || []).filter(l => okUrl(l.url)).slice(0, 4).map(l => ({ text: siteOf(l.url).name, url: l.url }));
   if (sites.length) kb.push(sites);
   if (unread > 0) {
@@ -572,7 +574,8 @@ async function syncTelegram(lib, feed, outbox) {
     const text = `<b>Neu: ${esc(title)}</b>\nKapitel ${fmtCh(p.to)} ist da${range}${info.latestSrc ? ` · ${esc(info.latestSrc)}` : ''}\n${[...(info.genres || []).slice(0, 4).map(tag), tag(title)].join(' ')}`;
     const kb = [];
     const go = readUrl(s, info, (s.read || 0) + 1);
-    if (okUrl(go)) kb.push([{ text: `Weiterlesen ab Kapitel ${fmtCh((s.read || 0) + 1)}`, url: go }]);
+    const sl = (s.links || []).length ? null : searchLink(s, info);
+    if (okUrl(go)) kb.push([{ text: sl ? `Auf ${sl.name} lesen` : `Weiterlesen ab Kapitel ${fmtCh((s.read || 0) + 1)}`, url: go }]);
     kb.push([{ text: `Gelesen bis ${fmtCh(p.to)}`, callback_data: `r|${s.uid}|${p.to}` }]);
     const reply = t.cards[s.uid] ? { reply_parameters: { message_id: t.cards[s.uid].id, allow_sending_without_reply: true } } : {};
     await tg('sendMessage', { chat_id: TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: kb }, ...reply })
