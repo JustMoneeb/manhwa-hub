@@ -347,6 +347,9 @@ import { STATUS, ACTIVE, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteMo
     $('#sGroups').value = (lib.settings?.groups || []).join(', ');
     $('#sExclude').value = (Array.isArray(lib.settings?.exclude) ? lib.settings.exclude : DEFAULT_EXCLUDE).join(', ');
     $('#sMsg').textContent = ''; $('#sImport').value = '';
+    $('#sNewToken').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({
+      name: 'manhwa-hub', description: 'Manhwa Hub App', target_name: cfg.owner || '', expires_in: 'none', contents: 'write', actions: 'write',
+    });
     $('#settings').showModal();
   }
   function readCfg() { cfg.owner = $('#sOwner').value.trim(); cfg.repo = $('#sRepo').value.trim(); cfg.token = $('#sToken').value.trim(); ls.set('cfg', cfg); }
@@ -354,7 +357,13 @@ import { STATUS, ACTIVE, siteOf, titleFromUrl, muIdFrom, readUrl, fmtCh, tasteMo
   $('#sTest').addEventListener('click', async () => {
     readCfg(); $('#sMsg').textContent = 'Teste…';
     try { await gh('contents/data/library.json'); $('#sMsg').textContent = 'Verbunden. Deine Bibliothek wird jetzt in GitHub gespeichert.'; }
-    catch (e) { $('#sMsg').textContent = 'Fehler: ' + e.message; }
+    catch (e) {
+      $('#sMsg').textContent = 'Fehler: ' + e.message + ({
+        401: '. Der Token ist unvollständig kopiert oder abgelaufen.',
+        403: '. Beim Token fehlt „Contents: Read and write“.',
+        404: `. Der Token sieht ${cfg.owner}/${cfg.repo} nicht: beim Erstellen als ${cfg.owner} eingeloggt sein und bei „Repository access“ manhwa-hub auswählen.`,
+      }[e.status] || '');
+    }
   });
   $('#sRun').addEventListener('click', async () => {
     readCfg(); $('#sMsg').textContent = 'Starte…';
