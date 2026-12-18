@@ -174,6 +174,8 @@ function seriesTitle(s, info) { return s.title || info?.title || titleFromUrl(s.
 async function handleBot(lib, feed, replies) {
   if (!TG_TOKEN) return false;
   let changed = false;
+  console.log(`Telegram: Bot-Nummer ${TG_TOKEN.split(':')[0] || '–'}, Token-Länge ${TG_TOKEN.length}`);
+  await tg('getMe', {}).then(me => console.log(`Telegram: angemeldet als @${me.username}`)).catch(e => console.warn('Telegram getMe: ' + e.message));
   if (!/^\d+:[\w-]{30,}$/.test(TG_TOKEN)) console.warn('TELEGRAM_BOT_TOKEN sieht nicht wie ein Bot-Token aus (erwartet: Zahlen:Buchstaben, ca. 46 Zeichen). Länge jetzt: ' + TG_TOKEN.length);
   const updates = await tg('getUpdates', { offset: (feed.tg?.offset || 0) + 1, timeout: 0, allowed_updates: ['message', 'channel_post', 'callback_query'] }).catch(e => { console.warn(e.message); return []; });
   for (const u of updates) {
