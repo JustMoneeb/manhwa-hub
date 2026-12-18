@@ -156,7 +156,10 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
     const n = lib.series.filter(s => FOLLOW.has(s.status) && unreadOf(s) > 0).length;
     $('#newCount').textContent = n || '';
-    $('#banner').innerHTML = connected() ? '' : `<div class="banner"><span>Noch nicht mit GitHub verbunden: Änderungen bleiben auf diesem Gerät, und es laufen keine Kapitel-Checks.</span><button type="button" data-act="settings">Verbinden</button></div>`;
+    // Kein Banner mehr: nur ein kleiner Punkt am Zahnrad, solange dieses Gerät nicht verbunden ist
+    $('#banner').innerHTML = '';
+    $('#setBtn').classList.toggle('dot', !connected());
+    $('#setBtn').title = connected() ? 'Einstellungen' : 'Einstellungen · dieses Gerät ist nicht verbunden, Änderungen werden nicht gespeichert';
     const m = model();
     $('#main').innerHTML = ({ updates: vUpdates, recent: vRecent, library: vLibrary, discover: vDiscover, taste: vTaste })[ui.tab](m);
   }

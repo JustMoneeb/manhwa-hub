@@ -22,6 +22,8 @@ h1, h2, h3 { font-family: var(--head); line-height: 1.1; margin: 0; }
 .brand svg { width: 26px; height: 26px; fill: var(--accent); }
 .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
 .icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn { position: relative; }
+.icon-btn.dot::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
 .icon-btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .sync { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sync.err { color: var(--accent); }
