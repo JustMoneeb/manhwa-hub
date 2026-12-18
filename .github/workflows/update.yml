@@ -75,7 +75,8 @@ jobs:
   # der App sofort geprüft werden. Ein neuer Wecker ersetzt den alten, es gibt also nur eine Kette.
   next:
     needs: check
-    if: ${{ always() && !inputs.test_telegram }}
+    # nur wenn der Check wirklich lief (abgebrochene Läufe starten keinen neuen, sonst Kettenreaktion)
+    if: ${{ !cancelled() && !inputs.test_telegram }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -85,8 +86,11 @@ jobs:
       - name: Nächsten Check in 10 Minuten starten
         env:
           GH_TOKEN: ${{ github.token }}
-          STARTED: ${{ github.run_started_at }}
         run: |
-          wait=$(( 600 - ($(date +%s) - $(date -d "$STARTED" +%s)) ))
-          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at || true)
+          if [ -n "$started" ]; then wait=$(( 600 - ($(date +%s) - $(date -d "$started" +%s)) )); else wait=540; fi
+          # nie kürzer als 2 Minuten, nie länger als 10
+          [ "$wait" -lt 120 ] && wait=120; [ "$wait" -gt 600 ] && wait=600
+          echo "Nächster Check in $wait Sekunden"
+          sleep "$wait"
           gh workflow run update.yml --ref main -R "$GITHUB_REPOSITORY"
