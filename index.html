@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manhwa Hub</title>
+<meta name="description" content="Deine Manhwa- und Webtoon-Bibliothek: neue Kapitel von Asura, Flame, Manhuatop, MGRead und mehr an einem Ort, sortiert nach Genre und deinem Geschmack.">
+<meta name="theme-color" content="#121317">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="11" height="26" rx="2"/><rect x="18" y="3" width="11" height="15" rx="2"/><rect x="18" y="21" width="11" height="8" rx="2"/></svg>
+    <span>Manhwa Hub</span>
+  </div>
+  <button id="sync" class="sync" type="button" title="Neu laden">…</button>
+  <button id="addBtn" class="icon-btn accent" type="button" aria-label="Serie hinzufügen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="setBtn" class="icon-btn" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-tab="updates">Neu <b id="newCount"></b></button>
+  <button type="button" data-tab="library">Bibliothek</button>
+  <button type="button" data-tab="discover">Entdecken</button>
+  <button type="button" data-tab="taste">Geschmack</button>
+</nav>
+
+<div id="banner"></div>
+<main id="main"><p class="loading">Lädt deine Bibliothek…</p></main>
+
+<dialog id="edit">
+  <form id="editForm" method="dialog">
+    <h2 id="editTitle">Serie</h2>
+    <label>Links zu den Seiten, auf denen du liest <small>(einer pro Zeile)</small>
+      <textarea id="fLinks" rows="3" placeholder="https://asurascans.com/series/…&#10;https://flamecomics.xyz/series/2"></textarea>
+    </label>
+    <p id="fDetected" class="hint"></p>
+    <label>Titel <small>(leer = automatisch erkennen)</small>
+      <input id="fTitle" type="text" autocomplete="off">
+    </label>
+    <div class="row2">
+      <label>Status
+        <select id="fStatus"></select>
+      </label>
+      <label>Gelesen bis Kapitel
+        <span class="stepper"><button type="button" data-step="-1" aria-label="weniger">−</button><input id="fRead" type="number" min="0" step="any" inputmode="decimal"><button type="button" data-step="1" aria-label="mehr">+</button></span>
+      </label>
+    </div>
+    <fieldset class="rating">
+      <legend>Deine Wertung</legend>
+      <div id="fRating" role="radiogroup"></div>
+    </fieldset>
+    <label>Notiz
+      <input id="fNotes" type="text" autocomplete="off">
+    </label>
+    <details>
+      <summary>Falsche Serie erkannt?</summary>
+      <label>MangaUpdates-Link oder ID
+        <input id="fMu" type="text" placeholder="https://www.mangaupdates.com/series/…" autocomplete="off">
+      </label>
+    </details>
+    <div class="dlg-actions">
+      <button type="button" id="fDelete" class="danger">Löschen</button>
+      <span></span>
+      <button type="button" value="cancel" id="fCancel">Abbrechen</button>
+      <button type="submit" class="primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settings">
+  <form id="setForm" method="dialog">
+    <h2>Einstellungen</h2>
+    <p class="hint">Die App speichert deine Bibliothek in deinem GitHub-Repository. Von dort prüft ein Workflow alle 10 Minuten auf neue Kapitel und schickt sie an Telegram. Anleitung: README im Repository.</p>
+    <div class="row2">
+      <label>GitHub-Nutzer<input id="sOwner" type="text" autocomplete="off" autocapitalize="off"></label>
+      <label>Repository<input id="sRepo" type="text" autocomplete="off" autocapitalize="off"></label>
+    </div>
+    <label>Zugriffs-Token <small>(fine-grained, nur dieses Repo: Contents und Actions „Read and write“)</small>
+      <input id="sToken" type="password" autocomplete="off" placeholder="github_pat_…">
+    </label>
+    <div class="btn-row">
+      <button type="button" id="sTest">Verbindung testen</button>
+      <button type="button" id="sRun">Jetzt nach Kapiteln suchen</button>
+    </div>
+    <p id="sMsg" class="hint" role="status"></p>
+    <hr>
+    <label>Zusätzlich bevorzugte Gruppen bei MangaUpdates <small>(Komma-getrennt, z. B. Asura, Flame)</small>
+      <input id="sGroups" type="text" autocomplete="off">
+    </label>
+    <label>Genres komplett ausblenden <small>(nie in Bibliothek, Empfehlungen und Telegram)</small>
+      <input id="sExclude" type="text" autocomplete="off">
+    </label>
+    <h3>Seite umgezogen?</h3>
+    <div class="row2">
+      <label>Alte Domain<input id="sFrom" type="text" placeholder="asuracomic.net" autocomplete="off" autocapitalize="off"></label>
+      <label>Neue Domain<input id="sTo" type="text" placeholder="asurascans.com" autocomplete="off" autocapitalize="off"></label>
+    </div>
+    <div class="btn-row"><button type="button" id="sReplace">In allen Links ersetzen</button></div>
+    <h3>Sicherung</h3>
+    <div class="btn-row">
+      <button type="button" id="sExport">Bibliothek herunterladen</button>
+      <button type="button" id="sCopy">Als Text kopieren</button>
+    </div>
+    <label>Bibliothek einfügen <small>(ersetzt die aktuelle)</small>
+      <textarea id="sImport" rows="2" placeholder='{"series":[…]}'></textarea>
+    </label>
+    <div class="dlg-actions">
+      <span></span><span></span>
+      <button type="button" id="sClose">Schließen</button>
+      <button type="submit" class="primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

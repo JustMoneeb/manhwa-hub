@@ -1,0 +1,550 @@
+#!/usr/bin/env node
+// Prüft alle Serien aus data/library.json auf neue Kapitel und schreibt data/feed.json.
+// Verarbeitet außerdem Nachrichten an den Telegram-Bot und bereitet Telegram-Beiträge vor.
+//
+//   node scripts/update.mjs          prüfen, Telegram aktualisieren, Dateien schreiben
+//   node scripts/update.mjs --test   Testnachricht an Telegram schicken
+//   node scripts/update.mjs --test   Testnachricht an Telegram schicken
+
+import { readFile, writeFile, rm } from 'node:fs/promises';
+import {
+  ACTIVE, siteOf, parseChapter, titleFromUrl, norm, muIdFrom, readUrl, fmtCh,
+  tasteModel, predict, excludeSet, isExcluded, visibleGenres,
+} from '../lib/core.js';
+
+const LIB = 'data/library.json';
+const FEED = 'data/feed.json';
+const MU = 'https://api.mangaupdates.com/v1';
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
+const DAY = 864e5;
+const DETAIL_TTL = 7 * DAY;
+const REC_TTL = 30 * DAY;
+const REC_FETCH_LIMIT = 12;
+
+const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+const TG_CHAT = process.env.TELEGRAM_CHAT_ID || '';
+const TG_ALLOWED = new Set([process.env.TELEGRAM_OWNER_ID, TG_CHAT].filter(Boolean).map(String));
+const APP_URL = process.env.APP_URL || '';
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const readJson = async (f, d) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return d; } };
+const writeJson = (f, v) => writeFile(f, JSON.stringify(v, null, 2) + '\n');
+const uid = () => Math.random().toString(36).slice(2, 10);
+const today = () => new Date().toISOString().slice(0, 10);
+
+async function get(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { 'User-Agent': UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(25000) });
+  if (!r.ok) throw new Error(`${new URL(url).hostname} antwortet ${r.status}`);
+  return r;
+}
+
+// ---------- MangaUpdates ----------
+let lastMu = 0;
+async function mu(path, body) {
+  for (let i = 0; i < 4; i++) {
+    const wait = 800 - (Date.now() - lastMu);
+    if (wait > 0) await sleep(wait);
+    lastMu = Date.now();
+    const r = await fetch(MU + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(25000),
+    }).catch(e => ({ ok: false, status: 0, err: e }));
+    if (r.ok) return r.json();
+    if (r.status === 0 || r.status === 429 || r.status >= 500) { await sleep(4000 * (i + 1)); continue; }
+    throw new Error(`MangaUpdates ${path} -> ${r.status}`);
+  }
+  throw new Error(`MangaUpdates ${path} nicht erreichbar`);
+}
+
+async function muSearch(q) {
+  const d = await mu('/series/search', { search: q, perpage: 10 });
+  const nq = norm(q);
+  let best = null, bestScore = -Infinity;
+  (d.results || []).forEach((r, i) => {
+    const rec = r.record;
+    let sc = -i;
+    if (norm(rec.title) === nq || norm(r.hit_title) === nq) sc += 100;
+    else if (norm(rec.title).includes(nq) || norm(r.hit_title).includes(nq)) sc += 20;
+    if (/manhwa|manhua|manga/i.test(rec.type)) sc += 15;
+    if (/novel/i.test(rec.type)) sc -= 60;
+    if (sc > bestScore) { bestScore = sc; best = rec; }
+  });
+  return best?.series_id ?? null;
+}
+
+const cleanDesc = s => String(s || '')
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/<[^>]+>/g, '').replace(/[*_#>]+/g, '')
+  .replace(/\n{2,}/g, '\n').trim().slice(0, 600);
+
+function pickDetails(d) {
+  const recIds = [
+    ...(d.recommendations || []).map(r => ({ id: r.series_id, w: r.weight || 1 })),
+    ...(d.category_recommendations || []).map(r => ({ id: r.series_id, w: r.weight || 1 })),
+  ].filter(r => r.id).slice(0, 14).map((r, i) => [r.id, Math.round(100 / (1 + i * 0.2))]);
+  return {
+    title: d.title,
+    url: d.url,
+    cover: d.image?.url?.original || null,
+    allGenres: (d.genres || []).map(g => g.genre),
+    type: d.type,
+    year: d.year,
+    muRating: d.bayesian_rating || null,
+    muStatus: String(d.status || '').split('\n')[0].slice(0, 80),
+    completed: !!d.completed,
+    desc: cleanDesc(d.description),
+    recIds,
+  };
+}
+
+async function muReleases(id) {
+  const d = await mu('/releases/search', { search: String(id), search_type: 'series', perpage: 40 });
+  const byGroup = {};
+  for (const { record: r } of d.results || []) {
+    const ch = parseChapter(r.chapter);
+    if (ch == null) continue;
+    for (const g of r.groups || [{ name: '?' }]) {
+      const cur = byGroup[g.name];
+      if (!cur || ch > cur.ch) byGroup[g.name] = { ch, date: r.release_date || r.time_added?.as_rfc3339?.slice(0, 10) };
+    }
+  }
+  return byGroup;
+}
+
+// ---------- Seiten, die sich direkt abfragen lassen ----------
+const ADAPTERS = {
+  async flame(url) {
+    const u = new URL(url);
+    const id = u.pathname.match(/\/series\/(\d+)/)?.[1];
+    if (!id) throw new Error('Flame-Link ohne Serien-Nummer');
+    const html = await (await get(`${u.origin}/series/${id}`)).text();
+    const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+    if (!m) throw new Error('Flame-Seite hat sich geändert');
+    const p = JSON.parse(m[1]).props?.pageProps || {};
+    const ch = (p.chapters || [])
+      .map(c => ({ n: parseChapter(c.chapter), url: `${u.origin}/series/${id}/${c.token}`, t: c.release_date }))
+      .filter(c => c.n != null).sort((a, b) => b.n - a.n);
+    if (!ch.length) throw new Error('keine Kapitel gefunden');
+    return {
+      title: p.series?.title, genres: p.series?.tags,
+      latest: ch[0].n, date: ch[0].t ? new Date(ch[0].t * 1000).toISOString().slice(0, 10) : null,
+      recent: ch.slice(0, 40).map(c => [c.n, c.url]),
+    };
+  },
+  async manhuatop(url) {
+    const u = new URL(url);
+    const m = u.pathname.match(/^\/(manhua|manga|manhwa)\/([^/]+)/);
+    if (!m) throw new Error('Manhuatop-Link ohne Serie');
+    const base = `${u.origin}/${m[1]}/${m[2]}`;
+    const html = await (await get(base + '/')).text();
+    const re = new RegExp(`/${m[1]}/${m[2]}/chapter-(\\d+(?:[.-]\\d+)?)/`, 'g');
+    let best = null;
+    for (const x of html.matchAll(re)) {
+      const n = Number(x[1].replace('-', '.'));
+      if (best == null || n > best.n) best = { n, slug: x[1] };
+    }
+    if (!best) throw new Error('keine Kapitel gefunden');
+    const date = html.match(new RegExp(`chapter-${best.slug}\\\\?"[^{}]{0,200}?date\\\\?":\\\\?"(\\d{4}-\\d\\d-\\d\\d)`))?.[1] || null;
+    return { latest: best.n, date, recent: [[best.n, `${base}/chapter-${best.slug}/`]] };
+  },
+  // Asura und MGRead liegen hinter Cloudflare: dafür springt MangaUpdates ein.
+};
+
+// ---------- Telegram ----------
+async function tg(method, body, retried = false) {
+  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/${method}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    signal: AbortSignal.timeout(25000),
+  });
+  const j = await r.json().catch(() => ({ ok: false, description: `HTTP ${r.status}` }));
+  if (!j.ok && j.error_code === 429 && !retried) {
+    await sleep(((j.parameters?.retry_after || 5) + 1) * 1000);
+    return tg(method, body, true);
+  }
+  if (!j.ok) throw new Error(`Telegram ${method}: ${j.description}`);
+  return j.result;
+}
+const tag = s => '#' + String(s).replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 40);
+
+function seriesTitle(s, info) { return s.title || info?.title || titleFromUrl(s.links?.[0]?.url) || 'Unbenannt'; }
+
+// Nachrichten an den Bot: Links hinzufügen, "Gelesen"-Knöpfe, /id
+async function handleBot(lib, feed, replies) {
+  if (!TG_TOKEN) return false;
+  let changed = false;
+  const updates = await tg('getUpdates', { offset: (feed.tg?.offset || 0) + 1, timeout: 0, allowed_updates: ['message', 'channel_post', 'callback_query'] }).catch(e => { console.warn(e.message); return []; });
+  for (const u of updates) {
+    feed.tg = { ...(feed.tg || {}), offset: u.update_id };
+    const msg = u.message || u.channel_post;
+    const from = String(u.callback_query?.from?.id ?? msg?.from?.id ?? msg?.chat?.id ?? '');
+    const chat = msg?.chat?.id ?? u.callback_query?.message?.chat?.id;
+    const text = msg?.text || msg?.caption || '';
+    if (msg && /^\/(start|id)\b/.test(text)) {
+      replies.push({ chat, text: `Chat-ID: <code>${chat}</code>\nDeine User-ID: <code>${msg.from?.id ?? '–'}</code>\n\nTrag die Chat-ID als <b>TELEGRAM_CHAT_ID</b> und deine User-ID als <b>TELEGRAM_OWNER_ID</b> in den Repository-Secrets ein.` });
+      continue;
+    }
+    if (!TG_ALLOWED.has(from)) continue;
+    if (u.callback_query) {
+      const [k, id, n] = String(u.callback_query.data || '').split('|');
+      const s = lib.series.find(x => x.uid === id);
+      if (k === 'r' && s) {
+        s.read = Math.max(s.read || 0, Number(n));
+        s.upd = Date.now(); changed = true;
+        replies.push({ edit: { chat, message_id: u.callback_query.message.message_id }, read: Number(n) });
+      }
+      tg('answerCallbackQuery', { callback_query_id: u.callback_query.id, text: 'Gespeichert' }).catch(() => {});
+      continue;
+    }
+    const urls = text.match(/https?:\/\/\S+/g) || [];
+    for (const url of urls) {
+      const t = titleFromUrl(url);
+      const existing = lib.series.find(s => (s.links || []).some(l => l.url === url) || (t && norm(seriesTitle(s, feed.series[s.uid])) === norm(t)));
+      if (existing) {
+        if (!(existing.links || []).some(l => l.url === url)) { existing.links.push({ url }); existing.upd = Date.now(); changed = true; }
+        replies.push({ chat, text: `Link ergänzt bei <b>${esc(seriesTitle(existing, feed.series[existing.uid]))}</b>.` });
+      } else {
+        const s = { uid: uid(), title: '', links: [{ url }], muId: null, status: 'reading', rating: 0, read: 0, notes: '', added: today(), upd: Date.now() };
+        lib.series.push(s); changed = true;
+        replies.push({ chat, text: `Hinzugefügt (${siteOf(url).name})`, fallback: t || url, uid: s.uid });
+      }
+    }
+  }
+  return changed;
+}
+
+// ---------- Hauptlauf ----------
+async function run() {
+  const lib = await readJson(LIB, { version: 1, settings: {}, series: [] });
+  const feed = await readJson(FEED, {});
+  feed.series ||= {}; feed.recCache ||= {}; feed.tg ||= {};
+  const outbox = { posts: [], replies: [] };
+
+  const libChanged = await handleBot(lib, feed, outbox.replies);
+  const extraGroups = (lib.settings?.groups || []).map(g => new RegExp(g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+
+  const ex = excludeSet(lib.settings);
+  const keep = new Set();
+  for (const s of lib.series) {
+    keep.add(s.uid);
+    const prev = feed.series[s.uid] || {};
+    const cur = { ...prev, error: null, checked: new Date().toISOString() };
+    const errors = [];
+
+    // 1) Seiten direkt
+    cur.links = [];
+    for (const l of s.links || []) {
+      const site = siteOf(l.url);
+      const r = { url: l.url, site: site.id, name: site.name };
+      if (ADAPTERS[site.id]) {
+        try { Object.assign(r, await ADAPTERS[site.id](l.url)); } catch (e) { r.error = e.message; errors.push(`${site.name}: ${e.message}`); }
+      }
+      cur.links.push(r);
+    }
+
+    // 2) MangaUpdates
+    try {
+      const q = s.title || cur.links.find(l => l.title)?.title || titleFromUrl(s.links?.[0]?.url);
+      let id = muIdFrom(s.muId);
+      if (!id && prev.muId && prev.muQuery === q) id = prev.muId;
+      if (!id && q) { id = await muSearch(q); cur.muQuery = q; }
+      cur.muId = id || null;
+      if (id) {
+        if (prev.muId !== id || !prev.detailsAt || !prev.allGenres || Date.now() - prev.detailsAt > DETAIL_TTL) {
+          Object.assign(cur, pickDetails(await mu(`/series/${id}`)), { detailsAt: Date.now() });
+        }
+        cur.groups = await muReleases(id);
+      } else {
+        cur.groups = {};
+      }
+    } catch (e) { errors.push(e.message); }
+
+    if (!cur.allGenres?.length) cur.allGenres = cur.links.find(l => l.genres?.length)?.genres || [];
+    cur.genres = visibleGenres(cur.allGenres, ex);
+    if (!cur.title) cur.title = cur.links.find(l => l.title)?.title || titleFromUrl(s.links?.[0]?.url);
+
+    // 3) Neuestes Kapitel bestimmen: direkte Seiten + bevorzugte Gruppen (aus deinen Links und Einstellungen)
+    const wanted = [...new Set((s.links || []).map(l => siteOf(l.url)).filter(x => x.group))].map(x => x.group).concat(extraGroups);
+    const cands = cur.links.filter(l => l.latest != null).map(l => ({ n: l.latest, date: l.date, src: l.name }));
+    const groups = Object.entries(cur.groups || {});
+    const pref = groups.filter(([g]) => wanted.some(re => re.test(g)));
+    for (const [g, v] of (pref.length ? pref : groups)) cands.push({ n: v.ch, date: v.date, src: g });
+    cands.sort((a, b) => b.n - a.n || String(b.date).localeCompare(String(a.date)));
+    if (cands[0]) { cur.latest = cands[0].n; cur.latestSrc = cands[0].src; cur.latestDate = cands[0].date || prev.latestDate || null; }
+    if (cur.latest != null && prev.latest != null && cur.latest > prev.latest) cur.newAt = new Date().toISOString();
+    cur.error = errors.length && cur.latest == null ? errors.join(' · ') : (errors.length ? errors.join(' · ') : null);
+
+    // 4) Telegram-Beitrag, wenn wirklich neu (nicht beim allerersten Check)
+    const seen = Math.max(prev.latest ?? Infinity, s.read || 0);
+    if (prev.latest != null && cur.latest > seen && ACTIVE.has(s.status || 'reading')) {
+      outbox.posts.push({ uid: s.uid, from: seen, to: cur.latest });
+    }
+    feed.series[s.uid] = cur;
+    console.log(`${(cur.title || '?').slice(0, 40).padEnd(40)} ${fmtCh(cur.latest).padStart(6)}  ${cur.latestSrc || ''}${cur.error ? '  ! ' + cur.error : ''}`);
+  }
+  for (const k of Object.keys(feed.series)) if (!keep.has(k)) delete feed.series[k];
+
+  await buildRecs(lib, feed);
+  feed.updatedAt = new Date().toISOString();
+
+  // Erst speichern, dann Telegram: so geht der Kapitelstand nie verloren.
+  if (libChanged) await writeJson(LIB, lib);
+  await writeJson(FEED, feed);
+  try { await syncTelegram(lib, feed, outbox); } catch (e) { console.warn('Telegram:', e.message); }
+  await writeJson(FEED, feed);
+  console.log(`\n${lib.series.length} Serien geprüft, ${outbox.posts.length} neue Beiträge, ${feed.recs.length} Empfehlungen.`);
+}
+
+async function buildRecs(lib, feed) {
+  const inLib = new Set(Object.values(feed.series).map(s => s.muId).filter(Boolean));
+  const pool = {};
+  for (const s of lib.series) {
+    const w = s.rating > 0 ? s.rating - 5.5 : (s.status === 'reading' ? 0.8 : 0);
+    if (w <= 0) continue;
+    for (const [id, score] of feed.series[s.uid]?.recIds || []) {
+      if (inLib.has(id)) continue;
+      pool[id] = (pool[id] || 0) + w * score;
+    }
+  }
+  const top = Object.entries(pool).sort((a, b) => b[1] - a[1]).slice(0, 48);
+  let fetched = 0;
+  for (const [id] of top) {
+    const c = feed.recCache[id];
+    if (c && c.allGenres && Date.now() - c.at < REC_TTL) continue;
+    if (fetched >= REC_FETCH_LIMIT) break;
+    try {
+      const d = pickDetails(await mu(`/series/${id}`));
+      delete d.recIds;
+      feed.recCache[id] = { ...d, at: Date.now() };
+      fetched++;
+    } catch (e) { console.warn('Empfehlung', id, e.message); }
+  }
+  const keepIds = new Set(top.map(([id]) => String(id)));
+  for (const k of Object.keys(feed.recCache)) if (!keepIds.has(k)) delete feed.recCache[k];
+  const ex = excludeSet(lib.settings);
+  feed.recs = top
+    .filter(([id]) => feed.recCache[id] && !/novel/i.test(feed.recCache[id].type || '') && !isExcluded(feed.recCache[id].allGenres, ex))
+    .map(([id, score]) => {
+      const { at, allGenres, ...r } = feed.recCache[id];
+      return { muId: Number(id), score: Math.round(score), ...r, allGenres, genres: visibleGenres(allGenres, ex) };
+    });
+}
+
+// ---------- Telegram: Serien-Beiträge, Benachrichtigungen, Index ----------
+// Aufbau wie bei Archiv-Kanälen: ein Beitrag pro Serie (wird still aktuell gehalten),
+// neue Kapitel als Antwort darauf (mit Benachrichtigung), oben ein angepinnter Index nach Genre.
+
+const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) | 0; return h; };
+const tgLink = (chat, id) => {
+  const c = String(chat);
+  if (c.startsWith('-100')) return `https://t.me/c/${c.slice(4)}/${id}`;
+  if (c.startsWith('@')) return `https://t.me/${c.slice(1)}/${id}`;
+  return null;
+};
+const okUrl = u => /^https?:\/\/[^\s]+$/.test(u || '');
+const pubStatus = s => String(s || '').match(/\((ongoing|complete|completed|hiatus|cancelled|canceled|finished|dropped)\)/i)?.[1] || '';
+
+function card(s, info, model) {
+  const title = seriesTitle(s, info);
+  const read = s.read || 0;
+  const unread = info.latest != null ? Math.max(0, info.latest - read) : 0;
+  const genres = info.genres || [];
+  const meta = [info.type, info.year, pubStatus(info.muStatus)].filter(Boolean).join(' · ');
+  const lines = [`<b>${esc(title)}</b>`];
+  if (meta) lines.push(esc(meta));
+  lines.push('');
+  lines.push(`Kapitel: ${fmtCh(read)} gelesen · ${fmtCh(info.latest)} erschienen${info.latestSrc ? ` (${esc(info.latestSrc)})` : ''}`);
+  lines.push(info.latest == null ? 'Noch keine Kapitel-Infos' : unread > 0 ? `<b>${fmtCh(unread)} ungelesen</b>` : 'Auf dem neuesten Stand');
+  lines.push(s.rating > 0 ? `Deine Wertung: ★ ${s.rating}/10` : `Für dich: ≈ ${predict(model, genres, info.muRating)}/10`);
+  if (info.muRating) lines.push(`MangaUpdates: ${info.muRating}${okUrl(info.url) ? ` · <a href="${esc(info.url)}">Infos</a>` : ''}`);
+  lines.push(`Status: ${esc((STATUS_DE[s.status] || STATUS_DE.reading))}`);
+  if (genres.length) lines.push(`Genres: ${esc(genres.join(', '))}`);
+  if (s.notes) lines.push(`Notiz: ${esc(s.notes.slice(0, 200))}`);
+  lines.push('', [...genres.slice(0, 6).map(tag), tag(title)].join(' '));
+  let caption = lines.join('\n');
+  if (caption.length > 1000) caption = caption.slice(0, 990) + '…';
+
+  const kb = [];
+  const next = read + 1;
+  const go = unread > 0 ? readUrl(s, info, next) : readUrl(s, info, info.latest ?? next);
+  if (okUrl(go)) kb.push([{ text: unread > 0 ? `Weiterlesen ab Kapitel ${fmtCh(next)}` : 'Neuestes Kapitel öffnen', url: go }]);
+  const sites = (s.links || []).filter(l => okUrl(l.url)).slice(0, 4).map(l => ({ text: siteOf(l.url).name, url: l.url }));
+  if (sites.length) kb.push(sites);
+  if (unread > 0) {
+    const row = [{ text: `Gelesen bis ${fmtCh(info.latest)}`, callback_data: `r|${s.uid}|${info.latest}` }];
+    if (unread > 1) row.push({ text: '+1 gelesen', callback_data: `r|${s.uid}|${next}` });
+    kb.push(row);
+  }
+  return { caption, keyboard: kb };
+}
+
+const STATUS_DE = { reading: 'Lese ich', plan: 'Geplant', paused: 'Pausiert', done: 'Fertig', dropped: 'Abgebrochen' };
+
+function indexChunks(lib, feed, model) {
+  const t = feed.tg || {};
+  const info = s => feed.series[s.uid] || {};
+  const link = (s, label) => {
+    const u = tgLink(TG_CHAT, t.cards?.[s.uid]?.id) || readUrl(s, info(s), (s.read || 0) + 1);
+    return okUrl(u) ? `<a href="${esc(u)}">${esc(label)}</a>` : esc(label);
+  };
+  const prog = s => `${fmtCh(s.read || 0)}/${fmtCh(info(s).latest)}`;
+  const score = s => s.rating || predict(model, info(s).genres, info(s).muRating);
+  const active = lib.series.filter(s => ACTIVE.has(s.status || 'reading'));
+  const rest = lib.series.filter(s => !ACTIVE.has(s.status || 'reading'));
+  const unread = active.filter(s => info(s).latest > (s.read || 0))
+    .sort((a, b) => String(info(b).latestDate).localeCompare(String(info(a).latestDate)));
+
+  const out = ['<b>INDEX</b>', `${lib.series.length} Serien · ${unread.length} mit neuen Kapiteln`, ''];
+  out.push(unread.length ? `<b>NEUE KAPITEL</b>` : '<b>ALLES GELESEN</b>');
+  for (const s of unread) out.push(`▸ ${link(s, seriesTitle(s, info(s)))} · ${prog(s)}`);
+
+  // Jede Serie einmal, unter ihrem Lieblingsgenre; Genres und Serien nach deinem Geschmack sortiert.
+  const rank = Object.fromEntries(model.genres.map((g, i) => [g.genre, i]));
+  const by = {};
+  for (const s of active) {
+    const g = (info(s).genres || []).slice().sort((a, b) => (rank[a] ?? 999) - (rank[b] ?? 999))[0] || 'Ohne Genre';
+    (by[g] ||= []).push(s);
+  }
+  for (const g of Object.keys(by).sort((a, b) => (rank[a] ?? 999) - (rank[b] ?? 999))) {
+    out.push('', `<b>${esc(g.toUpperCase())}</b> ${tag(g)}`);
+    for (const s of by[g].sort((a, b) => score(b) - score(a))) {
+      out.push(`${s.rating ? '★' + s.rating : '≈' + score(s)}  ${link(s, seriesTitle(s, info(s)))} · ${prog(s)}`);
+    }
+  }
+  if (rest.length) {
+    out.push('', '<b>ARCHIV</b>');
+    for (const s of rest.sort((a, b) => score(b) - score(a))) out.push(`${STATUS_DE[s.status]}: ${link(s, seriesTitle(s, info(s)))}${s.rating ? ' ★' + s.rating : ''}`);
+  }
+  if (okUrl(APP_URL)) out.push('', `<a href="${esc(APP_URL)}">Alles in der App öffnen</a>`);
+
+  const chunks = [''];
+  for (const l of out) {
+    if ((chunks.at(-1) + l).length > 3800) chunks.push('');
+    chunks[chunks.length - 1] += l + '\n';
+  }
+  return chunks.map(c => c.trim());
+}
+
+async function syncIndex(lib, feed, model) {
+  const t = feed.tg;
+  t.index ||= [];
+  const chunks = indexChunks(lib, feed, model);
+  const h = hash(chunks.join('|'));
+  if (t.indexHash === h && t.index.length === chunks.length) return;
+  const stamp = `\n\n<i>Stand ${new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</i>`;
+  for (let i = 0; i < chunks.length; i++) {
+    const nextLink = i < chunks.length - 1 && t.index[i + 1] && tgLink(TG_CHAT, t.index[i + 1]);
+    const text = chunks[i] + (nextLink ? `\n\n<a href="${nextLink}">Weiter zu Teil ${i + 2}</a>` : '') + (i === 0 ? stamp : '');
+    const opts = { chat_id: TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true };
+    if (t.index[i]) {
+      try { await tg('editMessageText', { ...opts, message_id: t.index[i] }); await sleep(400); continue; } catch (e) {
+        if (/not modified/.test(e.message)) continue;
+        if (!/not found|can't be edited|MESSAGE_ID_INVALID/i.test(e.message)) { console.warn(e.message); continue; }
+      }
+    }
+    const m = await tg('sendMessage', { ...opts, disable_notification: true }).catch(e => { console.warn(e.message); return null; });
+    if (!m) continue;
+    t.index[i] = m.message_id;
+    if (i === 0) await tg('pinChatMessage', { chat_id: TG_CHAT, message_id: m.message_id, disable_notification: true }).catch(e => console.warn('Anpinnen:', e.message));
+    await sleep(3100);
+  }
+  for (const id of t.index.splice(chunks.length)) await tg('deleteMessage', { chat_id: TG_CHAT, message_id: id }).catch(() => {});
+  t.indexHash = h;
+}
+
+async function syncTelegram(lib, feed, outbox) {
+  if (!TG_TOKEN) { console.log('Telegram: kein TELEGRAM_BOT_TOKEN gesetzt, übersprungen.'); return; }
+  const model = tasteModel(lib.series, feed);
+  const t = (feed.tg ||= {});
+  const byUid = Object.fromEntries(lib.series.map(s => [s.uid, s]));
+
+  if (!TG_CHAT) {
+    for (const r of outbox.replies) if (!r.edit) await tg('sendMessage', { chat_id: r.chat, text: r.text + (r.fallback ? `: ${esc(r.fallback)}` : ''), parse_mode: 'HTML' }).catch(e => console.warn(e.message));
+    console.log('Telegram: kein TELEGRAM_CHAT_ID gesetzt, nur Bot-Antworten.');
+    return;
+  }
+  if (t.chat && t.chat !== TG_CHAT) { t.cards = {}; t.index = []; t.indexHash = null; }
+  t.chat = TG_CHAT;
+  t.cards ||= {};
+
+  // 2) Serien-Beiträge anlegen oder still aktualisieren
+  let sent = 0, edited = 0;
+  for (const s of lib.series) {
+    const info = feed.series[s.uid];
+    if (!info) continue;
+    const { caption, keyboard } = card(s, info, model);
+    const h = hash(caption + JSON.stringify(keyboard) + (info.cover || ''));
+    const c = t.cards[s.uid];
+    if (c?.h === h) continue;
+    const reply_markup = { inline_keyboard: keyboard };
+    if (c) {
+      try {
+        if (c.photo) await tg('editMessageCaption', { chat_id: TG_CHAT, message_id: c.id, caption, parse_mode: 'HTML', reply_markup });
+        else await tg('editMessageText', { chat_id: TG_CHAT, message_id: c.id, text: caption, parse_mode: 'HTML', reply_markup, disable_web_page_preview: true });
+        c.h = h; edited++; await sleep(400); continue;
+      } catch (e) {
+        if (/not modified/.test(e.message)) { c.h = h; continue; }
+        if (!/not found|can't be edited|MESSAGE_ID_INVALID/i.test(e.message)) { console.warn(e.message); continue; }
+      }
+    }
+    const base = { chat_id: TG_CHAT, parse_mode: 'HTML', reply_markup, disable_notification: true };
+    let m = null, photo = false;
+    if (info.cover) { m = await tg('sendPhoto', { ...base, photo: info.cover, caption }).catch(() => null); photo = !!m; }
+    if (!m) m = await tg('sendMessage', { ...base, text: caption, disable_web_page_preview: true }).catch(e => { console.warn(e.message); return null; });
+    if (m) { t.cards[s.uid] = { id: m.message_id, photo, h }; sent++; }
+    await sleep(3100); // Telegram erlaubt etwa 20 Beiträge pro Minute in einem Kanal
+  }
+  for (const id of Object.keys(t.cards)) {
+    if (byUid[id]) continue;
+    await tg('deleteMessage', { chat_id: TG_CHAT, message_id: t.cards[id].id }).catch(() => {});
+    delete t.cards[id];
+  }
+
+  // Antworten des Bots
+  for (const r of outbox.replies) {
+    try {
+      if (r.edit) {
+        const isCard = Object.values(t.cards || {}).some(c => c.id === r.edit.message_id);
+        if (!isCard) await tg('editMessageReplyMarkup', { chat_id: r.edit.chat, message_id: r.edit.message_id, reply_markup: { inline_keyboard: [[{ text: `✓ Gelesen bis ${fmtCh(r.read)}`, callback_data: 'noop' }]] } });
+      } else {
+        let text = r.text;
+        const i = r.uid && feed.series[r.uid];
+        if (r.uid) text += `: <b>${esc(i?.title || r.fallback)}</b>`;
+        if (i?.latest != null) text += `\nNeuestes Kapitel: ${fmtCh(i.latest)}${i.latestSrc ? ` (${esc(i.latestSrc)})` : ''}`;
+        if (r.uid && t.cards?.[r.uid] && tgLink(TG_CHAT, t.cards[r.uid].id)) text += `\n<a href="${tgLink(TG_CHAT, t.cards[r.uid].id)}">Zum Serien-Beitrag</a>`;
+        await tg('sendMessage', { chat_id: r.chat, text, parse_mode: 'HTML', disable_web_page_preview: true });
+      }
+    } catch (e) { console.warn(e.message); }
+    await sleep(400);
+  }
+  // 3) Neue Kapitel: Antwort auf den Serien-Beitrag, mit Ton
+  for (const p of outbox.posts) {
+    const s = byUid[p.uid], info = feed.series[p.uid];
+    if (!s || !info) continue;
+    const title = seriesTitle(s, info);
+    const range = p.to - p.from > 1 && Number.isFinite(p.from) ? ` (${fmtCh(p.from + 1)}–${fmtCh(p.to)})` : '';
+    const text = `<b>Neu: ${esc(title)}</b>\nKapitel ${fmtCh(p.to)} ist da${range}${info.latestSrc ? ` · ${esc(info.latestSrc)}` : ''}\n${[...(info.genres || []).slice(0, 4).map(tag), tag(title)].join(' ')}`;
+    const kb = [];
+    const go = readUrl(s, info, (s.read || 0) + 1);
+    if (okUrl(go)) kb.push([{ text: `Weiterlesen ab Kapitel ${fmtCh((s.read || 0) + 1)}`, url: go }]);
+    kb.push([{ text: `Gelesen bis ${fmtCh(p.to)}`, callback_data: `r|${s.uid}|${p.to}` }]);
+    const reply = t.cards[s.uid] ? { reply_parameters: { message_id: t.cards[s.uid].id, allow_sending_without_reply: true } } : {};
+    await tg('sendMessage', { chat_id: TG_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: kb }, ...reply })
+      .catch(e => console.warn(e.message));
+    await sleep(3100);
+  }
+
+  // 4) Index
+  await syncIndex(lib, feed, model);
+  console.log(`Telegram: ${sent} Serien-Beiträge neu, ${edited} aktualisiert, ${outbox.posts.length} Benachrichtigungen.`);
+}
+
+async function test() {
+  if (!TG_TOKEN || !TG_CHAT) throw new Error('TELEGRAM_BOT_TOKEN und TELEGRAM_CHAT_ID müssen gesetzt sein.');
+  await tg('sendMessage', { chat_id: TG_CHAT, text: '<b>Manhwa Hub</b> ist verbunden. Serien-Beiträge, Index und neue Kapitel landen ab jetzt hier.', parse_mode: 'HTML' });
+  console.log('Testnachricht verschickt.');
+}
+
+const arg = process.argv[2];
+(arg === '--test' ? test() : run()).catch(e => { console.error(e); process.exit(1); });

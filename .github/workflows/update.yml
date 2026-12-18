@@ -1,0 +1,61 @@
+name: Kapitel-Check
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # alle 10 Minuten (GitHub startet geplante Läufe manchmal etwas später)
+  push:
+    branches: [main]
+    paths: ['data/library.json']   # sofort prüfen, wenn du in der App etwas änderst
+  workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: 'Nur eine Testnachricht an Telegram schicken'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kapitel-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
+      APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Telegram testen
+        if: ${{ inputs.test_telegram }}
+        run: node scripts/update.mjs --test
+
+      - name: Neue Kapitel suchen und Telegram aktualisieren
+        if: ${{ !inputs.test_telegram }}
+        run: node scripts/update.mjs
+
+      - name: Ergebnis speichern
+        if: ${{ !inputs.test_telegram }}
+        run: |
+          git config user.name "manhwa-hub-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/feed.json data/library.json
+          if git diff --cached --quiet; then echo "Keine Änderungen."; exit 0; fi
+          git commit -q -m "Kapitel-Check $(date -u '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4; do
+            if git push -q; then exit 0; fi
+            # Die App hat zwischendurch gespeichert: deren Bibliothek gewinnt, unser Feed bleibt.
+            git fetch -q origin main
+            git rebase -X ours origin/main || { git checkout --ours data/library.json 2>/dev/null; git add data/library.json; GIT_EDITOR=true git rebase --continue; }
+            sleep $((i * 3))
+          done
+          exit 1
