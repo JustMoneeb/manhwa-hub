@@ -169,7 +169,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 14px; min-hei
   .top { padding: calc(8px + env(safe-area-inset-top)) var(--pad) 8px; gap: 6px; }
   .tabs {
     position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 6;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 0;
     padding: 4px max(4px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border-top: 1px solid var(--line); overflow: visible;
@@ -290,4 +290,39 @@ details summary { cursor: pointer; color: var(--muted); font-size: 14px; min-hei
   .spot p { margin-top: 10px; }
   .rtile { flex-basis: 108px; } .ranks .rtile { flex-basis: 136px; padding-left: 32px; }
   .rnum { font-size: 60px; margin-right: -12px; }
+}
+
+/* Verlauf */
+.hday { font: 700 13px Inter, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+.hday:first-child { margin-top: 0; }
+.hlist { display: flex; flex-direction: column; }
+.hrow { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.hrow .cv { flex: none; display: block; cursor: pointer; text-decoration: none; color: inherit; }
+.hrow .cover { width: 48px; border-radius: 8px; font-size: 18px; }
+.hrow .hb { flex: 1; min-width: 0; }
+.hrow .ht { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.hrow .hs { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hrow .hs b { color: var(--accent); }
+.hrow .btn { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; }
+.hrow .btn.ico { width: 40px; padding: 0; font-size: 18px; }
+
+/* Flüssigere Bedienung: sofortige Rückmeldung beim Tippen, sanfter Tabwechsel */
+html { -webkit-tap-highlight-color: transparent; }
+button, .btn, a, .chip, .gchip, select { touch-action: manipulation; }
+.btn, .chip, .gchip, .tile, .tabs button, .ctile .cv, .rtile .cv, .hrow .cv, .card .cv, .spot-acts .btn { transition: transform .12s ease, background-color .15s, color .15s, border-color .15s; }
+.btn:active, .chip:active, .gchip:active, .tile:active, .ctile .cv:active, .rtile .cv:active, .hrow .cv:active, .card .cv:active { transform: scale(.96); }
+.tabs button:active svg { transform: scale(.88); }
+.tabs svg { transition: transform .12s ease; }
+img.cover { animation: imgIn .3s ease both; }
+@keyframes imgIn { from { opacity: 0; } to { opacity: 1; } }
+#main.enter { animation: viewIn .22s ease both; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html { scroll-behavior: auto; }
+@media (max-width: 720px) {
+  .tabs button { font-size: 10px; }
+  .tabs button span { white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main.enter, img.cover { animation: none; }
+  .btn:active, .chip:active, .gchip:active, .tile:active { transform: none; }
 }

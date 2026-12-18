@@ -46,12 +46,15 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
           gh('contents/data/feed.json', { headers: { Accept: 'application/vnd.github.raw+json' } }).then(r => r.json()).catch(() => null),
         ]);
         if (f) feed = f;
-        if (dirty && lib) { libSha = l.sha; await push(); }
-        else { lib = JSON.parse(b64d(l.content)); libSha = l.sha; }
+        const remote = JSON.parse(b64d(l.content));
+        // Bibliothek wurde zurückgesetzt (neue epoch): alten Stand auf dem Gerät verwerfen
+        if (dirty && lib && (lib.epoch || 0) === (remote.epoch || 0)) { libSha = l.sha; await push(); }
+        else { lib = remote; libSha = l.sha; dirty = false; ls.set('dirty', false); }
       } else {
         const f = await fetch('data/feed.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
         if (f) feed = f;
-        if (!lib) lib = await fetch('data/library.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+        const remote = await fetch('data/library.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+        if (!lib || (remote && (remote.epoch || 0) !== (lib.epoch || 0))) lib = remote;
       }
       lib ||= emptyLib();
       ls.set('lib', lib); ls.set('feed', feed); ls.set('sha', libSha);
@@ -72,7 +75,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     saveTimer = setTimeout(push, 1200);
   }
   async function push() {
-    if (!connected()) { setSync('nur auf diesem Gerät'); return; }
+    if (!connected()) { setSync('lokal gespeichert'); return; }
     setSync('speichert…');
     const body = () => JSON.stringify({ message: 'App: Bibliothek aktualisiert', content: b64e(JSON.stringify(lib, null, 2) + '\n'), sha: libSha || undefined });
     try {
@@ -125,10 +128,16 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   // Zuletzt angeklickt: wird beim Tippen auf „Jetzt lesen“ gemerkt (auf diesem Gerät)
   let recent = ls.get('recent', []);
   function noteOpen(uid, ch) {
-    recent = [{ uid, t: Date.now(), ch: ch === '' ? null : Number(ch) }, ...recent.filter(r => r.uid !== uid)].slice(0, 60);
+    recent = [{ uid, t: Date.now(), ch: ch === '' ? null : Number(ch) }, ...recent.filter(r => r.uid !== uid)].slice(0, 150);
     ls.set('recent', recent);
   }
-  const recentList = () => recent.map(r => ({ r, s: lib.series.find(x => x.uid === r.uid) })).filter(x => x.s);
+  // Klicks im Katalog/auf der Startseite (Serien, die noch nicht in der Bibliothek sind)
+  function noteCat(it, url, site) {
+    const e = { k: it.k, t: Date.now(), title: it.t, c: it.c || null, url, site: site || '', mu: it.mu || null, ty: it.ty || null };
+    recent = [e, ...recent.filter(r => r.k !== it.k)].slice(0, 150);
+    ls.set('recent', recent);
+  }
+  const recentList = () => recent.filter(r => r.uid).map(r => ({ r, s: lib.series.find(x => x.uid === r.uid) })).filter(x => x.s);
   const info = s => shown.series?.[s.uid] || {};
   const titleOf = s => s.title || info(s).title || titleFromUrl(s.links?.[0]?.url) || 'Unbenannt';
   const unreadOf = s => { const l = info(s).latest; return l != null ? Math.max(0, l - (s.read || 0)) : 0; };
@@ -151,7 +160,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     clearTimeout(toastT); toastT = setTimeout(() => { el.classList.remove('on'); undoFn = null; }, undo ? 5000 : 2200);
   }
   const cover = (url, t) => url
-    ? `<img class="cover" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=cover>${esc(t.slice(0, 1).toUpperCase()).replace(/'/g, '')}</div>'">`
+    ? `<img class="cover" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=cover>${esc(t.slice(0, 1).toUpperCase()).replace(/'/g, '')}</div>'">`
     : `<div class="cover">${esc(t.slice(0, 1).toUpperCase())}</div>`;
 
   // ---------- Ansichten ----------
@@ -286,11 +295,42 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   }
 
   function vRecent(m) {
-    const rl = recentList();
-    if (!rl.length) return `<section class="hero"><h1>Zuletzt angeklickt</h1></section><p class="empty">Noch nichts geöffnet. Sobald du bei einer Serie auf „Jetzt lesen“ tippst, erscheint sie hier, die neueste oben.</p>`;
-    return `<section class="hero"><h1>Zuletzt angeklickt</h1><p>${rl.length} Serien · auf diesem Gerät</p></section>
-      <div class="list">${rl.map(({ r, s }) => cardHtml(s, m, `<div class="opened">Geöffnet ${esc(ago(new Date(r.t).toISOString()))}${r.ch != null ? ' · Kapitel ' + fmtCh(r.ch) : ''}</div>`)).join('')}</div>
-      <p style="text-align:center;margin-top:16px"><button type="button" class="btn" data-act="clear-recent">Verlauf leeren</button></p>`;
+    const lk = libKeys();
+    const rows = recent.map(r => {
+      if (r.uid) { const s = lib.series.find(x => x.uid === r.uid); return s && { r, s }; }
+      // Katalog-Eintrag, der inzwischen gemerkt wurde: als Bibliotheks-Serie zeigen
+      const it = { t: r.title, mu: r.mu, k: r.k };
+      const s = inLib(it, lk) ? libFor(it, lk) : null;
+      return { r, s: s || null, it };
+    }).filter(Boolean);
+    if (!rows.length) return `<section class="hero"><h1>Verlauf</h1></section><p class="empty">Noch nichts geöffnet. Alles, worauf du zum Lesen tippst, auf der Startseite, in Entdecken oder in deiner Bibliothek, erscheint hier, das Neueste oben.</p>`;
+    const dayOf = t => { const d = new Date(t), n = new Date(); const diff = Math.round((new Date(n.toDateString()) - new Date(d.toDateString())) / 864e5);
+      return diff === 0 ? 'Heute' : diff === 1 ? 'Gestern' : d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const time = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const row = ({ r, s, it }) => {
+      if (s) {
+        const i = info(s), read = s.read || 0, n = unreadOf(s), ch = n > 0 ? read + 1 : (i.latest ?? read + 1);
+        const sl = (s.links || []).length || asuraLink(s) ? null : searchLink(s, i);
+        const url = sl ? sl.url : readUrl(s, i, ch);
+        return `<div class="hrow" data-uid="${esc(s.uid)}">
+          <div class="cv" data-act="edit">${cover(i.cover || s.cover, titleOf(s))}</div>
+          <div class="hb"><div class="ht" data-act="edit">${esc(titleOf(s))}</div>
+            <div class="hs">${time(r.t)}${r.ch != null ? ' · Kap. ' + fmtCh(r.ch) + ' geöffnet' : ''}${n > 0 ? ` · <b>+${fmtCh(n)} neu</b>` : ''}</div></div>
+          ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener" data-open="${sl ? '' : ch}">${sl ? 'Suchen' : '▶ Kap. ' + fmtCh(ch)}</a>` : ''}
+        </div>`;
+      }
+      return `<div class="hrow" data-k="${esc(r.k)}">
+        <a class="cv" href="${esc(r.url)}" target="_blank" rel="noopener" data-cat-open>${cover(r.c, r.title)}</a>
+        <div class="hb"><div class="ht">${esc(r.title)}</div><div class="hs">${time(r.t)}${r.site ? ' · ' + esc(r.site) : ''}</div></div>
+        <button type="button" class="btn ico" data-act="cat-add" title="Merken" aria-label="Merken">+</button>
+        <a class="btn primary" href="${esc(r.url)}" target="_blank" rel="noopener" data-cat-open>▶ Lesen</a>
+      </div>`;
+    };
+    let out = '', last = '';
+    for (const x of rows) { const d = dayOf(x.r.t); if (d !== last) { out += `<h2 class="hday">${d}</h2>`; last = d; } out += row(x); }
+    return `<section class="hero"><h1>Verlauf</h1><p>${rows.length} Serien · auf diesem Gerät</p></section>
+      <div class="hlist">${out}</div>
+      <p style="text-align:center;margin-top:20px"><button type="button" class="btn" data-act="clear-recent">Verlauf leeren</button></p>`;
   }
 
   // ---------- Startseite ----------
@@ -487,7 +527,8 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   }
 
   function emptyState() {
-    return `<div class="empty"><h2>Deine Bibliothek ist leer</h2><p>Füge deine erste Serie hinzu: einfach den Link von Asura, Flame, Manhuatop, MGRead oder einer anderen Seite einfügen.</p><p><button type="button" class="btn primary" data-act="add">Serie hinzufügen</button></p></div>`;
+    return `<div class="empty"><h2>Deine Bibliothek ist leer</h2><p>Du entscheidest, was hier rein kommt: Tippe auf der Startseite oder in Entdecken bei einer Serie auf „+ Merken“. Oder füge einen Link von Asura, Flame, Manhuatop oder einer anderen Seite ein.</p>
+      <p class="btn-row" style="justify-content:center"><button type="button" class="btn primary" data-tab-go="discover">Entdecken</button><button type="button" class="btn" data-act="add">Link einfügen</button></p></div>`;
   }
 
   // ---------- Bearbeiten ----------
@@ -639,11 +680,25 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
   });
 
   // ---------- Ereignisse ----------
-  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ui.tab = b.dataset.tab; limit = 40; render(); scrollTo(0, 0); } });
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (ui.tab === b.dataset.tab) return scrollTo({ top: 0, behavior: 'smooth' }); // nochmal tippen = nach oben
+    ui.tab = b.dataset.tab; limit = 40; render(); scrollTo(0, 0);
+    const mn = $('#main'); mn.classList.remove('enter'); void mn.offsetWidth; mn.classList.add('enter');
+  });
   $('#addBtn').addEventListener('click', () => openEdit(null));
   $('#setBtn').addEventListener('click', openSettings);
   $('#sync').addEventListener('click', pull);
   document.addEventListener('click', e => {
+    const co = e.target.closest('[data-k] a[target=_blank]');
+    if (co && !co.closest('[data-uid]')) {
+      const k = co.closest('[data-k]').dataset.k, rv = recent.find(r => r.k === k);
+      const it = cat?.items.find(x => x.k === k) || homeIdx.get(k);
+      if (it) { const rd = catRead(it); noteCat(it, co.href, rd.site); }
+      else if (rv) noteCat({ k, t: rv.title, c: rv.c, mu: rv.mu, ty: rv.ty }, co.href, rv.site);
+      if (ui.tab === 'recent') setTimeout(render, 300);
+      return;
+    }
     const op = e.target.closest('a[data-open]');
     if (op) {
       const u = op.closest('[data-uid]')?.dataset.uid, s = u && lib.series.find(x => x.uid === u);
@@ -664,7 +719,7 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     const gd = e.target.closest('[data-go-discover],[data-go-genre]');
     if (gd) { ui.tab = 'discover'; ui.dq = ''; ui.dsite = ''; catLimit = 60; if (gd.dataset.goDiscover) { ui.dsort = gd.dataset.goDiscover; ui.dgenre = ''; } else { ui.dgenre = gd.dataset.goGenre; ui.dsort = 'pop'; } render(); scrollTo(0, 0); return; }
     const go = e.target.closest('[data-tab-go]');
-    if (go) { ui.tab = go.dataset.tabGo; render(); scrollTo(0, 0); return; }
+    if (go) { ui.tab = go.dataset.tabGo; render(); scrollTo(0, 0); const mn = $('#main'); mn.classList.remove('enter'); void mn.offsetWidth; mn.classList.add('enter'); return; }
     const t = e.target.closest('[data-act],[data-view],[data-genre],[data-dgenre]');
     if (!t) return;
     if (t.dataset.view) { ui.view = t.dataset.view; limit = 40; return render(); }
@@ -679,7 +734,8 @@ import { STATUS, ACTIVE, FOLLOW, searchLink, configureSites, asuraLink, asuraFro
     if (act === 'undo') { const f = undoFn; undoFn = null; $('#toast').classList.remove('on'); if (f) f(); return; }
     if (act === 'cat-add') {
       const k = t.closest('[data-k]').dataset.k;
-      const it = cat?.items.find(x => x.k === k) || homeIdx.get(k);
+      const rv = recent.find(r => r.k === k);
+      const it = cat?.items.find(x => x.k === k) || homeIdx.get(k) || (rv && { t: rv.title, c: rv.c, mu: rv.mu, ty: rv.ty, k, s: {} });
       if (!it) return;
       if (inLib(it, libKeys())) return toast('Schon in deiner Bibliothek');
       return addFromCat(it);
