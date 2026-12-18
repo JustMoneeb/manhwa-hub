@@ -583,6 +583,74 @@ async function test() {
   console.log('Testnachricht verschickt.');
 }
 
+// ---------- Flame Comics direkt von der Seite importieren ----------
+// Laufende, pausierte und abgeschlossene Serien. Was schon in der Bibliothek ist (gleiche
+// MangaUpdates-Nummer oder exakt gleicher Titel), bekommt nur den Flame-Link dazu – keine Dopplungen.
+async function importFlame() {
+  const lib = await readJson(LIB, { version: 1, settings: {}, series: [] });
+  const feed = await readJson(FEED, {});
+  feed.series ||= {};
+  const ex = excludeSet(lib.settings);
+  const origin = 'https://flamecomics.xyz';
+  const list = (await (await get(`${origin}/api/series`)).json())
+    .filter(x => /ongoing|hiatus|completed/i.test(x.status || ''));
+  const byMu = new Map(), byTitle = new Map();
+  for (const s of lib.series) {
+    const i = feed.series[s.uid] || {};
+    const id = muIdFrom(s.muId) || i.muId;
+    if (id) byMu.set(id, s);
+    for (const t of [s.title, i.title]) if (t) byTitle.set(norm(t), s);
+  }
+  console.log(`Flame: ${list.length} Serien (laufend, pausiert, abgeschlossen).`);
+  let added = 0, merged = 0, already = 0, blocked = 0;
+  const limit = Number(process.env.IMPORT_LIMIT) || Infinity;
+  for (const it of list.slice(0, limit)) {
+    const url = `${origin}/series/${it.id}`;
+    try {
+      if (lib.series.some(s => (s.links || []).some(l => /flamecomics/.test(l.url) && l.url.match(/\/series\/(\d+)/)?.[1] === String(it.id)))) { already++; continue; }
+      const html = await (await get(url)).text();
+      const p = JSON.parse(html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)[1]).props.pageProps;
+      const title = p.series?.title || it.label;
+      const names = [title, ...(p.series?.altTitles || [])].map(x => norm(String(x).trim())).filter(Boolean);
+      if (isExcluded(p.series?.tags, ex)) { blocked++; continue; }
+      // MangaUpdates-Nummer nur bei eindeutigem Titel-Treffer übernehmen
+      let muId = null;
+      const r = await mu('/series/search', { search: title, perpage: 10 });
+      for (const { record: rec, hit_title } of r.results || []) {
+        if (/novel/i.test(rec.type || '')) continue;
+        if (names.includes(norm(rec.title)) || names.includes(norm(hit_title))) { muId = rec.series_id; break; }
+      }
+      const twin = (muId && byMu.get(muId)) || names.map(n => byTitle.get(n)).find(Boolean);
+      if (twin) {
+        twin.links ||= [];
+        twin.links.push({ url });
+        twin.upd = Date.now();
+        merged++;
+        console.log(`  + Flame-Link bei „${feed.series[twin.uid]?.title || twin.title}“`);
+        continue;
+      }
+      let d = null;
+      if (muId) { d = pickDetails(await mu(`/series/${muId}`)); if (isExcluded(d.allGenres, ex)) { blocked++; continue; } }
+      const s = { uid: uid(), title: '', links: [{ url }], muId: muId ? String(muId) : null, status: 'plan', rating: 0, read: 0, notes: '', added: today(), upd: Date.now() };
+      lib.series.push(s);
+      if (muId) byMu.set(muId, s);
+      byTitle.set(norm(title), s);
+      const ch = (p.chapters || []).map(c => ({ n: parseChapter(c.chapter), url: `${origin}/series/${it.id}/${c.token}`, t: c.release_date })).filter(c => c.n != null).sort((a, b) => b.n - a.n);
+      feed.series[s.uid] = {
+        ...(d || {}), title: d?.title || title, allGenres: d?.allGenres || p.series?.tags || [],
+        genres: visibleGenres(d?.allGenres || p.series?.tags || [], ex), detailsAt: d ? Date.now() : undefined, muId,
+        links: [{ url, site: 'flame', name: 'Flame', title, latest: ch[0]?.n ?? null, date: ch[0]?.t ? new Date(ch[0].t * 1000).toISOString().slice(0, 10) : null, recent: ch.slice(0, 40).map(c => [c.n, c.url]) }],
+        groups: {}, latest: ch[0]?.n ?? null, latestSrc: 'Flame', latestDate: ch[0]?.t ? new Date(ch[0].t * 1000).toISOString().slice(0, 10) : null,
+        checked: new Date().toISOString(),
+      };
+      added++;
+    } catch (e) { console.warn(it.label, e.message); }
+  }
+  await writeJson(LIB, lib);
+  await writeJson(FEED, feed);
+  console.log(`Fertig: ${added} neu als „Geplant“, ${merged} schon vorhanden (Flame-Link ergänzt), ${already} hatten den Link schon, ${blocked} wegen Genre ausgelassen.`);
+}
+
 // ---------- Katalog einer Gruppe importieren (z. B. alles von Asura) ----------
 // node scripts/update.mjs --import Asura [Tage]
 // Nimmt jede Serie, bei der die Gruppe in den letzten [Tage] Tagen ein Kapitel veröffentlicht hat,
@@ -630,5 +698,5 @@ async function importGroup(name, days = 180) {
 }
 
 const arg = process.argv[2];
-(arg === '--test' ? test() : arg === '--import' ? importGroup(process.argv[3] || 'Asura', Number(process.argv[4]) || 180) : run())
+(arg === '--test' ? test() : arg === '--import' ? (/flame/i.test(process.argv[3] || '') ? importFlame() : importGroup(process.argv[3] || 'Asura', Number(process.argv[4]) || 180)) : run())
   .catch(e => { console.error(e); process.exit(1); });
